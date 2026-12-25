@@ -1,0 +1,8 @@
+!data/results.json
+*.key
+*.pem
+.DS_Store
+.env*
+__pycache__/
+data/*.json
+node_modules/
