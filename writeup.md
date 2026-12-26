@@ -1,5 +1,7 @@
 # BayouBio
 
+Try it: https://bayoubio.vercel.app. Code: https://github.com/aquatichan/bayoubio
+
 Where should someone look first for invasive water plants and snails in Houston's bayous (slow creeks and rivers)? BayouBio picks 12 places to check, from 1,100 public sightings on GBIF. It is a lead, not a proven predictor: on parts of the map it never saw, it scored AUC 0.638 (0.5 is a coin flip, 1.0 is perfect) against 0.579 and 0.563 for two simple rules, but across 29 such tests, distance from downtown alone did better (0.634 against 0.616).
 
 ## Inspiration

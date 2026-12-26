@@ -9,7 +9,9 @@ Presence-only GBIF records — recorded-presence likelihood, not occupancy. Bayo
 ![Planner: the model's picks and the near-water picks](screenshots/3-planner-1440.png)
 
 ## Run it
-Open `index.html`. No server, install, network or API key.
+Live: https://bayoubio.vercel.app
+
+Or open `index.html` locally. No server, install, network or API key.
 
 ```
 node --test            # 39 tests: math, planning, data, wording
