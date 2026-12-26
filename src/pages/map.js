@@ -14,14 +14,14 @@ const { h, n } = BB.dom;
     const species = BB.choice('species', 'Sightings shown', M.SPECIES.map(s => ({ value: s.key, label: s.label, count: n(s.records) })), v => store.set({ species: v }));
     const verdicts = BB.choice('verdict', 'Highlight a recommendation', [{ value: 'all', label: 'All', count: M.A.totalCells },
       ...Object.entries(M.VERDICTS).map(([value, label]) => ({ value, label, count: M.A.verdictCounts[value] }))], v => { focus = v; update(); });
-    const toggle = BB.abstainToggle();
     const panel = h('aside', { class: 'dossier', 'aria-live': 'polite' });
     const dossier = BB.dossier(panel);
 
     root.append(h('div', { class: 'three' },
       h('div', { class: 'title' }, h('h1', { tabindex: -1 }, 'Survey map'),
-        h('p', null, 'The map is cut into 216 squares (cells) about 5 km wide. Brighter squares look more like places where these species have been reported. Click one to see why. One model covers all four species, so the species list only changes which sightings you see.')),
-      h('div', { class: 'tools' }, species.node, verdicts.node, toggle.node),
+        h('p', null, 'Click a square to see its score and why. Darker green looks more like places with reports.')),
+      h('div', { class: 'tools' }, species.node, verdicts.node,
+        BB.dom.more('About this map', h('p', { class: 'note' }, 'The map is cut into 216 squares (cells) about 5 km wide. One model covers all four species, so the species list only changes which sightings you see.'))),
       h('div', { class: 'stage' }, map.node, BB.legend('ramp', 'abstain', 'record', 'pins', 'bayou', 'out')),
       panel));
 
@@ -32,7 +32,6 @@ const { h, n } = BB.dom;
       map.draw(spec);
       species.set(state.species);
       verdicts.set(focus);
-      toggle.set(state, plan);
       dossier(state, plan);
     }
     const first = M.plan(store.get()).stops[0];

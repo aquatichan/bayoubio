@@ -61,29 +61,11 @@ const TESTS = 39;
     ];
     root.append(h('article', { class: 'prose method' },
       h('h1', { tabindex: -1 }, 'Method'),
-      h('p', { class: 'lede' }, 'The audit trail: where the data came from, what was fitted, what was tested and what is not known.'),
-      h('ol', { class: 'pipeline' }, steps.map(([name, text]) => h('li', null, h('b', null, name), h('span', null, text)))),
-
-      h('h2', null, 'Why these species, and why early'),
-      h('ul', null, SPECIES_FACTS.map(([name, text, url]) => h('li', null, h('b', null, `${name}. `), `${text} `, h('a', { href: url }, 'Source')))),
-      h('p', null, 'The sources describe salvinia and apple snails in still or slow water and water hyacinth in many kinds of water, so distance to a bayou is a rough input: it says nothing about current, nutrients or ponds. Distance from downtown and map position are not biology. They mostly capture where people look. One model covers all three.'),
-      h('p', null, 'Presence-only GBIF records — recorded-presence likelihood, not occupancy.'),
-
-      h('h2', null, 'Data'),
-      h('p', null, `${n(A.recordsUsed)} usable aquatic records, pooled. First fetched ${P.firstFetch}. The stored snapshot was fetched again on ${P.snapshotFetch} and gave the same count in every cell.`),
-      h('p', { class: 'num query' }, R.query),
-      table(['Species', 'On GBIF', 'Used', 'Dropped', 'Years'],
-        species.map(s => [s.label, n(s.gbifCount), n(s.usable), n(s.droppedUncertaintyGt10km), `${s.yearMin} to ${s.yearMax}`]), 'num-table'),
-      h('p', null, 'Chinese tallow is the negative control and is not in the aquatic pool. Records keep their publishers’ licences. All datasets are credited in ', h('a', { href: 'SOURCES.md' }, 'SOURCES.md'), '.'),
-
-      h('h2', null, 'Model'),
-      h('p', null, 'Features: distance to a hand-digitized bayou proxy and a proximity transform of it; distance to downtown as an observer-effort proxy and its transform; latitude; longitude. Features are standardised, with L2 penalty 1.0.'),
-      h('p', null, 'The bayou lines are ten straight segments drawn by eye, not authoritative hydrography. The model measures distance to these same lines, so the map shows exactly what it used. No water-quality data is joined.'),
-      h('p', null, 'Pooling assumes the aquatic species share habitat signal. That is reasonable for “survey for aquatic invasives” and wrong for managing one species. Giant salvinia has only 41 records, too few to model alone.'),
-
+      h('p', { class: 'lede' }, 'What the tool cannot tell you comes first. The rest opens on click.'),
       h('h2', null, 'Limits'),
       h('ul', null, [
         'Presence-only: no record may mean unsurveyed, inaccessible or not there.',
+        'The score uses rough hand-drawn bayou lines, not the mapped waterways you see.',
         `Records follow people. Distance from downtown alone scores ${f3(X.distanceFromDowntownOnly)}. Without that feature the model scores ${f3(X.withoutDowntown)}.`,
         `Over ${X.blockings.length} block layouts, distance from downtown alone averages ${f3(X.downtownAllLayouts)} against the model’s ${f3(X.modelAllLayouts)}. The model is ahead in only ${X.beatsDowntown}.`,
         'The test scores all 216 squares, but the plan picks only squares with no sighting, so the plan itself is untested.',
@@ -95,24 +77,36 @@ const TESTS = 39;
         'The grid is a rectangle, not the county line. Access to cell centres was not checked.',
         'No visit has been made. 7.66 is a sum of model scores, not a count of expected finds.',
       ].map(t => h('li', null, t))),
-
-      h('h2', null, 'Earlier work'),
+      BB.dom.more('How it works, step by step',
+      h('ol', { class: 'pipeline' }, steps.map(([name, text]) => h('li', null, h('b', null, name), h('span', null, text))))),
+      BB.dom.more('Why these species, and why early',
+      h('ul', null, SPECIES_FACTS.map(([name, text, url]) => h('li', null, h('b', null, `${name}. `), `${text} `, h('a', { href: url }, 'Source')))),
+      h('p', null, 'The sources describe salvinia and apple snails in still or slow water and water hyacinth in many kinds of water, so distance to a bayou is a rough input: it says nothing about current, nutrients or ponds. Distance from downtown and map position are not biology. They mostly capture where people look. One model covers all three.'),
+      h('p', null, 'Presence-only GBIF records — recorded-presence likelihood, not occupancy.')),
+      BB.dom.more('Data',
+      h('p', null, `${n(A.recordsUsed)} usable aquatic records, pooled. First fetched ${P.firstFetch}. The stored snapshot was fetched again on ${P.snapshotFetch} and gave the same count in every cell.`),
+      h('p', { class: 'num query' }, R.query),
+      table(['Species', 'On GBIF', 'Used', 'Dropped', 'Years'],
+        species.map(s => [s.label, n(s.gbifCount), n(s.usable), n(s.droppedUncertaintyGt10km), `${s.yearMin} to ${s.yearMax}`]), 'num-table'),
+      h('p', null, 'Chinese tallow is the negative control and is not in the aquatic pool. Records keep their publishers’ licences. All datasets are credited in ', h('a', { href: 'SOURCES.md' }, 'SOURCES.md'), '.')),
+      BB.dom.more('Model',
+      h('p', null, 'Features: distance to a hand-digitized bayou proxy and a proximity transform of it; distance to downtown as an observer-effort proxy and its transform; latitude; longitude. Features are standardised, with L2 penalty 1.0.'),
+      h('p', null, 'The model measures distance to ten straight segments drawn by eye. The map shows mapped waterways from the USGS National Hydrography Dataset for orientation only, so a square can look nearer to or farther from water than the model thinks. No water-quality data is joined.'),
+      h('p', null, 'Pooling assumes the aquatic species share habitat signal. That is reasonable for “survey for aquatic invasives” and wrong for managing one species. Giant salvinia has only 41 records, too few to model alone.')),
+      BB.dom.more('Earlier work',
       h('p', null, 'Ranking places to look for these invaders is not new. Byers et al. mapped where the island apple snail could live across the southeastern USA from climate and pH. Roberts et al. ranked Arkansas waterbodies for giant salvinia early detection from a species distribution model and how hard removal would be. BayouBio is a much smaller visit planner for Houston that shows its own failed tests.'),
       h('ul', null, [
         ['Byers, J. E., McDowell, W. G., Dodd, S. R., Haynie, R. S., Pintor, L. M., & Wilde, S. B. (2013). Climate and pH predict the potential range of the invasive apple snail (Pomacea insularum) in the southeastern United States. PLOS ONE, 8(2), e56812.', '10.1371/journal.pone.0056812'],
         ['Roberts, C. P., Grant, W. E., Horton, M. L., LaBrie, L. A. P., Peterson, M. R., Rogosch, J. S., & Wang, H.-H. (2024). Balancing ecology and practicality to rank waterbodies for preventative invasive species management. Ecological Solutions and Evidence, 5(3), e12362.', '10.1002/2688-8319.12362'],
-      ].map(([text, doi]) => h('li', null, `${text} `, h('a', { href: `https://doi.org/${doi}` }, `https://doi.org/${doi}`)))),
-
-      h('h2', null, 'Literature'),
+      ].map(([text, doi]) => h('li', null, `${text} `, h('a', { href: `https://doi.org/${doi}` }, `https://doi.org/${doi}`))))),
+      BB.dom.more('References',
       h('ol', { class: 'refs' }, CITATIONS.map(c => h('li', null,
         h('p', null, `${c.authors} (${c.year}). ${c.title}. ${c.where}. `, h('a', { href: `https://doi.org/${c.doi}` }, `https://doi.org/${c.doi}`)),
-        h('p', { class: 'took' }, c.took)))),
-
+        h('p', { class: 'took' }, c.took))))),
       h('h2', null, 'AI use'),
       h('p', null, 'AI tools did much of the work under Aaron Qin’s direction. Muse (Meta) researched the brief and wrote the first analysis code and draft. A GPT mock-up suggested the map with route pins. Claude (Anthropic) audited the analysis, added the robustness checks and built this app.'),
-
-      h('h2', null, 'Check it yourself'),
-      h('p', null, h('code', null, 'node src/build.mjs'), ' rebuilds every number from the stored records. ', h('code', null, 'node --test'), ` runs ${TESTS} tests over the math, the data and this wording.`)));
+      BB.dom.more('Check it yourself',
+      h('p', null, h('code', null, 'node src/build.mjs'), ' rebuilds every number from the stored records. ', h('code', null, 'node --test'), ` runs ${TESTS} tests over the math, the data and this wording.`))));
     return { update() {} };
   },
 };

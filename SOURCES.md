@@ -37,6 +37,9 @@ A GBIF derived-dataset DOI has not been registered.
 | 0 | 1 | [G. S. Torrey Herbarium at the University of Connecticut (CONN)](https://www.gbif.org/dataset/5288946d-5fcf-4b53-8fd3-74f4cc6b53fc) | 10.15468/w35jmd |
 | 0 | 1 | [UTEP Plants (Arctos)](https://www.gbif.org/dataset/1a9d08bb-9e2c-4540-8f7f-3205846b6ddc) | 10.15468/yhb6ky |
 
+## Map drawing
+Bayou and river lines: USGS National Hydrography Dataset, flowline layer (public domain), https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6 , simplified into `bayous.js`. They are drawn for orientation only; the model's distances use the hand-drawn lines in `src/lib.js`.
+
 ## Background reading
 - Texas Parks and Wildlife, aquatic invasive plants: https://tpwd.texas.gov/landwater/water/aquatic-invasives/aquatic_invasive_plants.phtml
 

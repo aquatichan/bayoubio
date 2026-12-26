@@ -24,7 +24,7 @@ function why(c) {
         h('p', null, g.name, ' ', h('b', { class: 'num' }, `${g.push >= 0 ? '+' : ''}${f2(g.push)}`)),
         h('div', { class: 'why-track' }, bar));
     }),
-    h('p', { class: 'note' }, `Right of the line raises the score, left lowers it (model units, log-odds). This square is ${c.distWaterKm.toFixed(1)} km from the nearest drawn bayou. These are patterns, not causes.`));
+    BB.dom.more('How to read these bars', h('p', { class: 'note' }, `Right of the line raises the score, left lowers it (model units, log-odds). This square is ${c.distWaterKm.toFixed(1)} km from the nearest hand-drawn line the model uses, which is not the mapped bayou shown. These are patterns, not causes.`)));
 }
 
 BB.dossier = function (host, { showWhy = true } = {}) {
@@ -47,7 +47,6 @@ BB.dossier = function (host, { showWhy = true } = {}) {
     replace(host,
       h('p', { class: 'coord num' }, coord(c)),
       h('p', { class: `verdict v-${c.verdict}` }, M.VERDICTS[c.verdict]),
-      h('p', { class: 'note' }, 'Survey first: score 0.6 or more. Monitor: in between. Lower priority: 0.25 or less. No call: the score is too unsteady.'),
       reason && h('p', { class: 'reason' }, reason === 'spread' ? 'No call: the score swings too much when the data is reshuffled.' : 'No call: the score is near the middle and swings when the data is reshuffled.'),
       h('dl', { class: 'pair' },
         h('div', null, h('dt', null, 'Sighting score, 0 to 1 (higher looks more like reported places)'), h('dd', { class: 'num' }, f2(c.p))),
@@ -59,7 +58,8 @@ BB.dossier = function (host, { showWhy = true } = {}) {
           title: full ? 'Every visit is already locked' : null, onclick: () => BB.store.toggleLock(id) }, locked ? 'Stop keeping' : 'Keep in plan'),
         h('button', { type: 'button', class: 'quiet', 'aria-pressed': String(excluded), onclick: () => BB.store.toggleExclude(id) },
           excluded ? 'Allow again' : 'Leave out')),
-      showWhy && why(c));
+      showWhy && why(c),
+      BB.dom.more('What the labels mean', h('p', { class: 'note' }, 'Survey first: score 0.6 or more. Monitor: in between. Lower priority: 0.25 or less. No call: the score is too unsteady.')));
   };
 };
 

@@ -1,8 +1,10 @@
 :root{
   --bg:#111817; --raise:#1b2524; --line:#2e3b39; --cream:#f4efe0; --muted:#b3c4ba;
   --ink:#0a1211; --pink:#ff6b95; --water:#8fc7f0; --accent:#7fd4bd; --miss:#f5bd4f;
-  /* Recorded-presence likelihood: one hue, five lightness steps. Grey means abstain. */
-  --b0:#1b302d; --b1:#21483f; --b2:#2a6254; --b3:#357f6c; --b4:#46a58c; --na:#4a4f4e;
+  /* Recorded-presence likelihood: one green, pale to dark. Hatching means abstain. */
+  --b0:#d3e7c6; --b1:#aed39f; --b2:#8fc286; --b3:#5a9f63; --b4:#2b7443; --na:#4a4f4e;
+  /* Map only: a light base, blue for water and nothing else, plum for planned visits. */
+  --m-gap:#fbfaf5; --m-off:#efeee8; --m-ink:#17211f; --m-water:#1f6fc4; --m-stop:#a3175c; --m-miss:#b34700;
   --gap:var(--bg);
   --num:PlexMono,ui-monospace,Menlo,monospace;
 }

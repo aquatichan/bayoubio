@@ -254,7 +254,7 @@ export const routeKm = path => path.reduce((s, c, i) => i ? s + haversineKm(path
 
 // Each feature group's push on the log-odds, from the fitted model's own weights.
 export const FEATURE_GROUPS = [
-  { name: 'Distance to the bayou proxy', features: ['distWaterKm', 'waterProximity'] },
+  { name: 'Distance to a hand-drawn bayou line', features: ['distWaterKm', 'waterProximity'] },
   { name: 'Distance from downtown (observer effort)', features: ['distDowntownKm', 'effortProximity'] },
   { name: 'Position on the map', features: ['lat', 'lon'] },
 ];

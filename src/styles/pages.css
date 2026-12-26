@@ -84,7 +84,7 @@
 
 /* Proof */
 .proof{display:grid;grid-template-columns:minmax(0,1fr);gap:56px}
-.holdout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start;margin-top:-36px}
+.holdout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start;margin-top:12px}
 .proof > *{min-width:0}
 .holdout aside{display:grid;gap:16px}
 .holdout .choice{display:flex;flex-wrap:wrap;gap:0 16px}
@@ -147,22 +147,14 @@ code{font-family:var(--num);font-size:.88em}
 
 /* Field Plan: a light sheet on the dark bench. */
 .sheet{margin-top:24px;max-width:900px;padding:32px;background:#fbf8ee;color:var(--ink);
-  --cream:#fbf8ee; --muted:#47584f; --line:#c9cfbd; --raise:#eef0e2;
-  --b0:#e6f0ec; --b1:#cbe3da; --b2:#a8d1c3; --b3:#7fbba8; --b4:#549f89; --na:#d3d3cd; --gap:#fbf8ee; --water:#1c6fa8}
+  --cream:#fbf8ee; --muted:#47584f; --line:#c9cfbd; --raise:#eef0e2; --na:#d3d3cd;}
 .sheet h2{font-size:28px}
 .sheet header p{margin-top:4px;font-size:14px}
 .sheet .map{margin-top:16px}
 .sheet .note{margin-top:6px}
 .sheet .scroll{margin-top:16px}
-.sheet .rec,.sheet .downtown{fill:var(--ink)}
-.sheet .place{fill:var(--ink);stroke:#fbf8ee}
-.sheet .water-name{fill:var(--water)}
 .sheet .found{margin-top:20px;font-size:14px}
 .sheet .found ul{padding-left:1.2em;margin-top:6px}
-.sheet .route{stroke:var(--ink)}
-.sheet .pin.locked circle{fill:var(--ink)}
-.sheet .pin.locked text{fill:#fbf8ee}
-.sheet .mk-out{stroke:var(--ink)}
 .sheet .warn{color:#8a3b00;font-weight:600}
 .sheet footer{margin-top:24px;border-top:3px solid var(--ink);padding-top:12px;font-size:14px}
 .sheet footer ul{padding-left:1.2em;margin-top:6px}
@@ -177,7 +169,7 @@ code{font-family:var(--num);font-size:.88em}
   .three{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "stage" "dossier" "tools"}
   .two,.holdout{grid-template-columns:minmax(0,1fr)}
   .two{grid-template-areas:"title" "stage" "side"}
-  .holdout{margin-top:-36px}
+  .holdout{margin-top:12px}
   .scores,.control{grid-template-columns:minmax(0,1fr)}
   .sheet{padding:16px}
   .hbar{grid-template-columns:13ch 1fr 5ch}

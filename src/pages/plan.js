@@ -50,13 +50,16 @@ function curveChart(curve, budget, onPick) {
 
     root.append(h('div', { class: 'two' },
       h('div', { class: 'title' }, h('h1', { tabindex: -1 }, 'Plan your visits'),
-        h('p', null, 'Drag the slider to set how many visits you can afford. The pink numbers move to the best squares with no sighting yet. Click a square to keep it in the plan or leave it out.')),
+        h('p', null, 'Drag the slider to the number of visits you can make.')),
       h('div', { class: 'stage' }, map.node, BB.legend('ramp', 'abstain', ...(store.get().species === 'all' ? [] : ['record']), 'route', 'water', 'bayou', 'out')),
       h('aside', null,
         h('label', { class: 'budget', for: 'budget' }, 'Number of visits you can make'), h('div', { class: 'budget-row' }, big, slider),
-        both, numbers, gain, chart,
-        h('p', { class: 'note' }, 'A score total is the model grading its own picks, not a count of finds. No visit has been made. Click the chart to set the number.'),
-        cellPanel, lists, toggle.node,
+        numbers,
+        h('p', { class: 'note' }, 'The model grading its own picks, not a count of finds. No visit has been made.'),
+        cellPanel, lists,
+        BB.dom.more('Compare with going nearest a bayou', both),
+        BB.dom.more('Score totals and route length', gain, chart, h('p', { class: 'note' }, 'Click the chart to set the number.')),
+        BB.dom.more('Options', h('p', { class: 'note' }, 'Click a square on the map to keep it in the plan or leave it out.'), toggle.node),
         h('a', { class: 'button', href: '#/export' }, 'Open the field plan'))));
 
     function update() {
@@ -69,7 +72,7 @@ function curveChart(curve, budget, onPick) {
       const water = new Set(M.A.captureCells.water);
       const agreed = M.A.captureCells.model.filter(i => water.has(i));
       const hits = agreed.filter(i => M.cells[i].y).length, rk = M.A.ranking;
-      replace(both, h('b', null, `${shared} of ${plan.stops.length} visits are also picked by a simple rule: go nearest a bayou (blue outlines). `),
+      replace(both, h('b', null, `${shared} of ${plan.stops.length} visits are also picked by a simple rule: go nearest a bayou (corner marks). `),
         `Agreement is not proof. In the hidden-area test with 12 picks each, squares both chose had sightings ${hits} of ${agreed.length} times, the model ${rk.oofCaptureModel} of 12 and the near-water rule ${rk.oofCaptureWater} of 12. The near-water list is a fair alternative.`);
       slider.value = state.budget;
       big.textContent = state.budget;

@@ -20,7 +20,7 @@ function download(name, type, text) {
       'A square with no sighting is not confirmed clear.',
       `These squares have a score total of ${f2(plan.expectedDetections)} (random squares: ${f2(plan.randomExpected)}). That is the model grading its own picks, not a count of what will be found. No visit has been made.`,
       'On hidden test areas, distance from downtown alone usually ranked squares better than the model, and the model’s top 12 had fewer sightings than two simple rules.',
-      'Bayou distances use hand-drawn lines. Square centres are not checked for access and may be water or private land.',
+      'Bayou distances use rough hand-drawn lines, not the mapped waterways shown. Square centres are not checked for access and may be water or private land.',
     ];
     const payload = (state, plan) => ({
       product: 'BayouBio field plan', dataFetched: R.provenance.snapshotFetch, budget: state.budget,
@@ -34,7 +34,7 @@ function download(name, type, text) {
 
     root.append(h('div', { class: 'export' },
       h('div', { class: 'title' }, h('h1', { tabindex: -1 }, 'Field plan'),
-        h('p', null, 'A printable sheet for the person doing the visits. It follows your choices on the Planner.'),
+        h('p', null, 'Print this and take it with you.'),
         h('div', { class: 'row' },
           h('button', { type: 'button', onclick: () => window.print() }, 'Print or save as PDF'),
           h('button', { type: 'button', class: 'quiet', onclick: () => download(`bayoubio-plan-${current.state.budget}-visits.csv`, 'text/csv', B.planCsv(current.plan.path)) }, 'Download CSV'),
@@ -53,10 +53,10 @@ function download(name, type, text) {
           h('p', null, 'Look for water hyacinth, giant salvinia, island or channeled apple snail. One pooled model, no species-specific ranking.'),
           state.includeAbstain && h('p', { class: 'warn' }, 'Warning: this plan may include squares where the model makes no call.')),
         map.node,
-        h('p', { class: 'note' }, `Brighter or darker shade: higher sighting score. Grey: no call.${state.species === 'all' ? '' : ` Dots: ${shown.label.toLowerCase()} records.`}`),
-        plan.path.length ? table(['Visit', 'Square centre', 'Rank', 'Score (0-1)', 'Swing', 'Verdict', 'km to bayou', 'Visited', 'Seen'],
-          plan.path.map(c => [c.visit, `${c.lat.toFixed(3)}, ${c.lon.toFixed(3)}`, c.locked ? `${c.rank} locked` : c.rank, f2(c.p), f2(c.uncertainty),
-            M.VERDICTS[c.verdict], c.distWaterKm.toFixed(1), h('span', { class: 'box' }), h('span', { class: 'box' })]), 'plan-table')
+        h('p', { class: 'note' }, `Darker green: higher sighting score. Hatched: no call.${state.species === 'all' ? '' : ` Dots: ${shown.label.toLowerCase()} records.`}`),
+        plan.path.length ? table(['Visit', 'Square centre', 'Score (0-1)', 'Verdict', 'Visited', 'Seen'],
+          plan.path.map(c => [c.visit, `${c.lat.toFixed(3)}, ${c.lon.toFixed(3)}`, f2(c.p),
+            M.VERDICTS[c.verdict], h('span', { class: 'box' }), h('span', { class: 'box' })]), 'plan-table')
           : h('p', { class: 'empty' }, 'No cell is eligible. Allow some excluded cells on the Planner.'),
         h('section', { class: 'found' }, h('h3', null, 'If you find one'),
           h('ul', null,
@@ -65,7 +65,7 @@ function download(name, type, text) {
             h('li', null, 'Water hyacinth: email the location and photo to invasives@shsu.edu.'),
             h('li', null, 'Texas Parks and Wildlife also takes aquatic invasive sightings at AquaticInvasives@tpwd.texas.gov.'))),
         h('footer', null, h('h3', null, 'Before you rely on this'), h('ul', null, caveats(plan).map(t => h('li', null, t))),
-          h('p', { class: 'note' }, 'Guillera-Arroita et al. 2015; Beck et al. 2014; Roberts et al. 2017; Lobo et al. 2008. Full references on the Method page. Data: GBIF, credited in SOURCES.md.')));
+          h('p', { class: 'note' }, 'Data: GBIF, credited in SOURCES.md. Waterways: USGS National Hydrography Dataset. References on the Method page.')));
     }
     update();
     return { update };

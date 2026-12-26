@@ -54,22 +54,23 @@ const { h, f2, n, table, replace } = BB.dom;
 
     root.append(h('div', { class: 'two uncertainty' },
       h('div', { class: 'title' }, h('h1', { tabindex: -1 }, 'How sure is it?'),
-        h('p', null, 'A square with no sighting is not confirmed clear. Maybe nobody looked, it is hard to reach, or the species really is not there. The model cannot tell these apart (Guillera-Arroita et al. 2015).')),
+        h('p', null, 'Press play. Squares whose shade flickers are the ones to trust least.')),
       h('div', { class: 'stage' }, map.node, BB.legend('ramp', 'record', 'bayou')),
       h('aside', null, caption, h('div', { class: 'row' }, play, reset), scrub,
-        h('p', { class: 'note' }, 'Each version relearns from a random re-draw of the 216 squares (bootstrap). Squares whose shade flickers are the ones to trust least. Space plays or pauses.'),
         h('h2', null, 'Three states, not two'), explain,
-        h('p', { class: 'note' }, `The model makes no call on ${A.verdictCounts.abstain} squares in all. ${recordedAbstain} of them already have sightings.`))),
-    h('section', { class: 'prose' }, h('h2', null, 'The map partly shows where people look'),
+        BB.dom.more('What this shows', h('p', { class: 'note' }, 'Each version relearns from a random re-draw of the 216 squares (bootstrap). Space plays or pauses.'),
+          h('p', { class: 'note' }, 'A square with no sighting is not confirmed clear. Maybe nobody looked, it is hard to reach, or the species really is not there. The model cannot tell these apart (Guillera-Arroita et al. 2015).'),
+          h('p', { class: 'note' }, `The model makes no call on ${A.verdictCounts.abstain} squares in all. ${recordedAbstain} of them already have sightings.`)))),
+    BB.dom.more('The map partly shows where people look', h('section', { class: 'prose' },
       h('p', null, `${n(P.inaturalistRecords)} of the ${n(A.recordsUsed)} records are iNaturalist research-grade observations, and ${n(P.humanObservations)} are human observations. People record where they go (Beck et al. 2014).`),
       h('h3', null, 'Squares 25 to 35 km from downtown have sightings most often (% of squares)'),
       bands.map(b => hbar(`${b.label}, ${b.cells} squares`, b.share, `${Math.round(b.share * 100)}%`)),
-      h('p', null, `A model that knows only the distance from downtown scores ${BB.dom.f3(M.X.distanceFromDowntownOnly)} on the same ranking score (AUC, 0.5 is a coin flip), against ${BB.dom.f3(A.aucModelMean)} for the full model. Much of what it learns is where people look.`)),
-    h('section', { class: 'prose' }, h('h2', null, 'Some records are old'),
+      h('p', null, `A model that knows only the distance from downtown scores ${BB.dom.f3(M.X.distanceFromDowntownOnly)} on the same ranking score (AUC, 0.5 is a coin flip), against ${BB.dom.f3(A.aucModelMean)} for the full model. Much of what it learns is where people look.`))),
+    BB.dom.more('Some records are old', h('section', { class: 'prose' },
       h('p', null, `Water hyacinth records run from ${years[0].yearMin} to ${years[0].yearMax}. An old record may not describe the water today. All years stay in the model.`),
       h('h3', null, 'Most dated records are from the 2020s (records per decade)'),
       decades.map(([d, k]) => hbar(`${d}s`, k / most, n(k))),
-      h('p', { class: 'note' }, `${n(P.undatedRecords)} records have no year and are not in this chart.`)));
+      h('p', { class: 'note' }, `${n(P.undatedRecords)} records have no year and are not in this chart.`))));
     draw();
     return {
       update() {},

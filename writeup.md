@@ -19,7 +19,7 @@ Open the live link and try these:
 
 1. **Start.** A map with 12 numbered visits. It says 81 squares (about 5 km each) have no sighting yet and could be visited.
 2. **Survey Map.** Click visit 6, the model's top square. It scores 0.74 out of 1, and the panel shows what pushed the score up. "No call" highlights 48 squares where the model is too unsteady to say.
-3. **Planner.** Drag the budget from 4 to 24 visits and the route redraws. Keep squares in or leave them out. Blue outlines show what a simple rule, "go nearest a bayou", would pick. At 12 visits the two share 6 squares.
+3. **Planner.** Drag the budget from 4 to 24 visits and the route redraws. Keep squares in or leave them out. Corner marks show what a simple rule, "go nearest a bayou", would pick. At 12 visits the two share 6 squares.
 4. **Test results.** See which blocks of map were hidden, both scoreboards, and the 29 redrawn tests.
 5. **How sure.** Play 60 refits of the model and watch which squares flicker.
 6. **Method** and **Field Plan.** Sources and limits, then a printable sheet with "visited" and "seen" boxes, reporting contacts, CSV and JSON.
@@ -27,7 +27,7 @@ Open the live link and try these:
 ## How we built it
 The data is 1,100 public records from GBIF, the Global Biodiversity Information Facility: 332 water hyacinth, 41 giant salvinia and 727 apple snails of two species. Records with location uncertainty above 10 km were dropped.
 
-The area is cut into 216 squares. A square counts as 1 if it has any record and 0 if it has none. A 0 means "no report", not "not there". A small presence/background logistic regression learns from distance to a bayou, distance from downtown (a stand-in for where people look) and map position. One model covers all the species together.
+The area is cut into 216 squares. A square counts as 1 if it has any record and 0 if it has none. A 0 means "no report", not "not there". A small presence/background logistic regression learns from distance to a hand-drawn bayou line, distance from downtown (a stand-in for where people look) and map position. One model covers all the species together.
 
 The app is plain HTML, CSS and JavaScript. It needs no server, account or key, and runs offline from the downloaded folder. 39 tests check the math, the data and the wording.
 
@@ -59,7 +59,7 @@ As a check on an invasive tree, Chinese tallow is already recorded in 185 of 216
 ## Where it fails
 - The data is presence-only: no report does not mean the species is not there.
 - Most records come from iNaturalist, so they follow where people go.
-- The bayou lines are ten straight segments drawn by hand.
+- The model measures distance to ten straight lines drawn by hand. The map shows real waterways from the USGS National Hydrography Dataset, for orientation only.
 - Square centres are not checked for access. One may be open water or private land.
 - The route is straight lines, not roads.
 - Giant salvinia has 41 records, 37 of them in one square. There is no separate ranking for any one species.

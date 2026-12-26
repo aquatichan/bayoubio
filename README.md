@@ -2,7 +2,7 @@
 
 BayouBio spends a 12-visit survey budget on the squares that look most like places where Houston aquatic invasives have been reported, using 1,100 real GBIF records. It is a planning tool, not a proven predictor. On the quoted held-out setup it scored AUC 0.638 against 0.579 and 0.563 for two simple rules, but across 29 setups a model that only knows distance from downtown did better (0.634 against 0.616), and its top 12 squares held fewer sightings than the simple rules.
 
-Presence-only GBIF records — recorded-presence likelihood, not occupancy. Bayou lines are a hand-drawn proxy.
+Presence-only GBIF records — recorded-presence likelihood, not occupancy. The model's bayou distances use hand-drawn lines; the map draws waterways from the USGS National Hydrography Dataset for orientation only.
 
 ![Start page: the 12-visit plan on the map](screenshots/1-mission-1440.png)
 
@@ -71,7 +71,7 @@ Pages are classic scripts because browsers block ES modules on `file://`. `lib.b
 - Most records are iNaturalist observations, so they follow where people go.
 - No species-specific model. Giant salvinia has 41 records, 37 of them in one cell.
 - Records span 1903 to 2026 for hyacinth; old ones may not describe today.
-- Bayous are ten straight segments drawn by eye. No water-quality data.
+- The model's bayous are ten straight segments drawn by eye; the mapped USGS waterways are display only. No water-quality data.
 - The grid is a rectangle. Cell centres were not checked for access.
 - The route is a straight-line visiting order, not a road route.
 - Abstain thresholds are hand-set, and the bootstrap spread is probably too narrow.

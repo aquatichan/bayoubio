@@ -27,8 +27,11 @@ const table = (head, rows, cls) => h('div', { class: 'scroll' },
     h('thead', null, h('tr', null, head.map(t => h('th', { scope: 'col' }, t)))),
     h('tbody', null, rows.map(r => h('tr', null, r.map(v => h('td', null, v)))))));
 
+// Fine print sits behind one of these.
+const more = (summary, ...kids) => h('details', { class: 'more' }, h('summary', null, summary), ...kids);
+
 BB.dom = {
-  h, s, table,
+  h, s, table, more,
   f2: v => v.toFixed(2),
   f3: v => v.toFixed(3),
   n: v => v.toLocaleString('en-US'),

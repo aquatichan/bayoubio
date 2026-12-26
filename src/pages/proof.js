@@ -74,12 +74,13 @@ function swarm(X) {
 
     const tallowMap = BB.map({ label: 'Chinese tallow records, 185 of 216 cells: nearly everywhere.' });
 
-    root.append(h('div', { class: 'proof' },
-      h('div', { class: 'title' }, h('h1', { tabindex: -1 }, 'Does it work?'),
-        h('p', null, 'We hide part of the map, let the model learn from the rest, then check its guesses on the hidden part (spatial-block holdout). Squares are hidden in blocks about 15 km wide, in three groups, so it cannot copy from next-door squares (Roberts et al. 2017; Ploton et al. 2020).')),
+    const hidden = BB.dom.more('See which squares were hidden', h('p', { class: 'note' }, 'Squares are hidden in blocks about 15 km wide, in three groups, so the model cannot copy from next-door squares (Roberts et al. 2017; Ploton et al. 2020).'),
       h('div', { class: 'holdout' },
         h('div', { class: 'stage' }, map.node, legend),
-        h('aside', null, foldChoice.node, foldScores, pickChoice.node, mapNote)),
+        h('aside', null, foldChoice.node, foldScores, pickChoice.node, mapNote)));
+    root.append(h('div', { class: 'proof' },
+      h('div', { class: 'title' }, h('h1', { tabindex: -1 }, 'Does it work?'),
+        h('p', null, 'Only partly. We hid parts of the map, then checked the model’s guesses there (spatial-block holdout).')),
       h('div', { class: 'scores' },
         score('In this setup it beats both simple rules', [['BayouBio model', f3(A.aucModelMean), true], ['Distance to water', f3(A.aucWaterMean)], ['Nearby records', f3(A.aucDensityMean)]],
           `AUC: how often a square with sightings is ranked above one without. 0.5 is a coin flip, 1.0 is perfect, so this is a modest win. Three groups: ${A.aucModelFolds.map(f3).join(' / ')}. All pooled: ${f3(A.aucOofPooled)}. Data: ${n(A.recordsUsed)} records in ${A.totalCells} squares.`),
@@ -87,14 +88,17 @@ function swarm(X) {
           'Of each method’s 12 top-ranked hidden squares, how many had sightings (higher is better). The model loses this one. A good AUC does not prove a good plan (Lobo et al. 2008).')),
       h('section', null, h('h2', null, 'Redrawn 29 ways, distance from downtown alone does better'),
         h('p', null, `We redrew the hidden blocks ${X.blockings.length} ways. The model beat distance to water in ${X.beatsWater} and nearby records in ${X.beatsDensity}. But a model that only knows how far a square is from downtown, a stand-in for where people look, lost to ours in just ${X.beatsDowntown} (average ${f3(X.downtownAllLayouts)} against our ${f3(X.modelAllLayouts)}). So we cannot show the model has learned where these species live, beyond where people report things.`), swarm(X)),
+      hidden,
+      BB.dom.more('Can the scores be trusted?',
       h('section', null, h('h2', null, 'Low scores cannot be trusted'), cal,
         h('p', null, `${Math.round(bins[0].observedRate * 100)}% of the squares scored under 0.2 had sightings, though only 9 cells fall there. Scores from 0.6 to 0.8 were close to what happened.`)),
-      h('section', null, h('h2', null, 'Most scores swing by 0.05 to 0.09'), spread),
+      h('section', null, h('h2', null, 'Most scores swing by 0.05 to 0.09'), spread)),
+      BB.dom.more('A check on Chinese tallow',
       h('section', { class: 'control', id: 'control' },
         h('div', null, h('h2', null, 'Chinese tallow is already almost everywhere'),
-          h('p', null, `A check on an invasive tree. Bright squares have a sighting: ${T.presenceCells} of ${T.totalCells}, from ${n(T.recordsUsed)} records. Here the model (AUC ${f3(T.aucModelMean)}) does worse than counting nearby records (${f3(T.aucDensityMean)}).`),
+          h('p', null, `A check on an invasive tree. Dark squares have a sighting: ${T.presenceCells} of ${T.totalCells}, from ${n(T.recordsUsed)} records. Here the model (AUC ${f3(T.aucModelMean)}) does worse than counting nearby records (${f3(T.aucDensityMean)}).`),
           h('p', null, 'So BayouBio makes no tallow plan.')),
-        h('div', { class: 'stage' }, tallowMap.node))));
+        h('div', { class: 'stage' }, tallowMap.node)))));
 
     function update() {
       const held = c => view === 'all' || fold(c) === view;
@@ -126,7 +130,7 @@ function swarm(X) {
     update();
     return {
       update() {},
-      set(o) { if (o.view != null) { view = o.view; marks = 'errors'; update(); } },
+      set(o) { if (o.view != null) { hidden.open = true; view = o.view; marks = 'errors'; update(); } },
       key(e) { if (e.key === ' ') { view = view === 'all' ? 0 : view === 2 ? 'all' : view + 1; marks = 'errors'; update(); return true; } },
     };
   },

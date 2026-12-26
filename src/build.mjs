@@ -243,6 +243,9 @@ A GBIF derived-dataset DOI has not been registered.
 ${Object.entries(used).sort((a, b) => b[1].aquatic - a[1].aquatic || b[1].tallow - a[1].tallow).map(([k, n]) =>
   `| ${n.aquatic} | ${n.tallow} | [${(datasets[k]?.title ?? k).replace(/\|/g, '/')}](https://www.gbif.org/dataset/${k}) | ${datasets[k]?.doi?.split('+')[0] ?? 'none listed'} |`).join('\n')}
 
+## Map drawing
+Bayou and river lines: USGS National Hydrography Dataset, flowline layer (public domain), https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6 , simplified into \`bayous.js\`. They are drawn for orientation only; the model's distances use the hand-drawn lines in \`src/lib.js\`.
+
 ## Background reading
 - Texas Parks and Wildlife, aquatic invasive plants: https://tpwd.texas.gov/landwater/water/aquatic-invasives/aquatic_invasive_plants.phtml
 
