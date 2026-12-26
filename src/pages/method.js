@@ -7,13 +7,13 @@ const { h, f3, n, table } = BB.dom;
 const CITATIONS = [
   { authors: 'Guillera-Arroita, G., Lahoz-Monfort, J. J., Elith, J., Gordon, A., Kujala, H., Lentini, P. E., McCarthy, M. A., Tingley, R., & Wintle, B. A.', year: 2015,
     title: 'Is my species distribution model fit for purpose? Matching data and models to applications', where: 'Global Ecology and Biogeography, 24(3), 276–292', doi: '10.1111/geb.12268',
-    took: 'Presence/background data can rank places against each other. It cannot say how likely an invader is to be there. Hence recorded-presence likelihood, abstention and the unrecorded-cell pool.' },
+    took: 'What presence records can tell depends on who looked where. They cannot say how likely an invader is to be there. Hence recorded-presence likelihood, abstention and the unrecorded-cell pool.' },
   { authors: 'Yackulic, C. B., Chandler, R., Zipkin, E. F., Royle, J. A., Nichols, J. D., Campbell Grant, E. H., & Veran, S.', year: 2013,
     title: 'Presence-only modelling using MAXENT: When can we trust the inferences?', where: 'Methods in Ecology and Evolution, 4(3), 236–243', doi: '10.1111/2041-210x.12004',
     took: 'A warning, not our algorithm: presence-only output is easy to misread when sampling bias and detection are ignored. Hence the standing label and the effort feature.' },
   { authors: 'Phillips, S. J., Dudík, M., Elith, J., Graham, C. H., Lehmann, A., Leathwick, J., & Ferrier, S.', year: 2009,
     title: 'Sample selection bias and presence-only distribution models: Implications for background and pseudo-absence data', where: 'Ecological Applications, 19(1), 181–197', doi: '10.1890/07-2153.1',
-    took: 'What counts as background is a modelling decision, so ours is stated above. Blocking cannot remove observer bias.' },
+    took: 'What counts as background is a modelling decision. The paper corrects bias with a background drawn from related sightings; we did not do that.' },
   { authors: 'Warton, D. I., & Shepherd, L. C.', year: 2010,
     title: 'Poisson point process models solve the “pseudo-absence problem” for presence-only data in ecology', where: 'The Annals of Applied Statistics, 4(3), 1383–1402', doi: '10.1214/10-AOAS331',
     took: 'An interpretive frame: presence-only data describe where records happen, and background cells are not surveyed-empty. We do not fit a point process.' },
@@ -39,7 +39,8 @@ const CITATIONS = [
 BB.citations = CITATIONS;
 const SPECIES_FACTS = [
   ['Water hyacinth', 'Its floating mats cut light and oxygen under the surface, block boats and clog canals and intakes.', 'https://tsusinvasives.org/home/database/eichhornia-crassipes'],
-  ['Giant salvinia', 'Its mats shade out underwater plants and can cause fish kills. It can double its coverage in a week, so a small patch found early is far easier to deal with.', 'https://tpwd.texas.gov/landwater/water/aquatic-invasives/'],
+  ['Giant salvinia', 'Its mats shade out underwater plants and can cause fish kills.', 'https://tsusinvasives.org/home/database/salvinia-molesta'],
+  ['Giant salvinia, speed', 'An infestation can double its size in one week, so a small patch found early is far easier to deal with.', 'https://tpwd.texas.gov/huntwild/wild/species/exotic/index.phtml'],
   ['Apple snail', 'A heavy plant eater that threatens rice and native vegetation, and can carry rat lungworm, a parasite that can infect people. Bright pink egg masses are often the first sign.', 'https://tsusinvasives.org/home/database/pomacea-maculata'],
 ];
 const TESTS = 39;
@@ -65,7 +66,7 @@ const TESTS = 39;
 
       h('h2', null, 'Why these species, and why early'),
       h('ul', null, SPECIES_FACTS.map(([name, text, url]) => h('li', null, h('b', null, `${name}. `), `${text} `, h('a', { href: url }, 'Source')))),
-      h('p', null, 'All three favour still or slow water, so distance to a bayou is a sensible but rough input: it says nothing about current, nutrients or ponds. Distance from downtown and map position are not biology. They mostly capture where people look. One model covers all three.'),
+      h('p', null, 'The sources describe salvinia and apple snails in still or slow water and water hyacinth in many kinds of water, so distance to a bayou is a rough input: it says nothing about current, nutrients or ponds. Distance from downtown and map position are not biology. They mostly capture where people look. One model covers all three.'),
       h('p', null, 'Presence-only GBIF records — recorded-presence likelihood, not occupancy.'),
 
       h('h2', null, 'Data'),
@@ -84,14 +85,23 @@ const TESTS = 39;
       h('ul', null, [
         'Presence-only: no record may mean unsurveyed, inaccessible or not there.',
         `Records follow people. Distance from downtown alone scores ${f3(X.distanceFromDowntownOnly)}. Without that feature the model scores ${f3(X.withoutDowntown)}.`,
+        `Over ${X.blockings.length} block layouts, distance from downtown alone averages ${f3(X.downtownAllLayouts)} against the model’s ${f3(X.modelAllLayouts)}. The model is ahead in only ${X.beatsDowntown}.`,
+        'The test scores all 216 squares, but the plan picks only squares with no sighting, so the plan itself is untested.',
         `The model wins AUC and loses the top-12 test (${A.ranking.oofCaptureModel} vs ${A.ranking.oofCaptureWater} and ${A.ranking.oofCaptureDensity}).`,
         `Over ${X.blockings.length} block layouts it beats record density in only ${X.beatsDensity}.`,
         `The density baseline is handicapped: ${X.densityZeroCells} block-centre cells see no neighbouring records.`,
         'The spread treats cells as independent, so it is probably too narrow.',
         'Abstain thresholds were chosen by hand.',
         'The grid is a rectangle, not the county line. Access to cell centres was not checked.',
-        'No visit has been made. 7.66 is a model-internal expectation.',
+        'No visit has been made. 7.66 is a sum of model scores, not a count of expected finds.',
       ].map(t => h('li', null, t))),
+
+      h('h2', null, 'Earlier work'),
+      h('p', null, 'Ranking places to look for these invaders is not new. Byers et al. mapped where the island apple snail could live across the southeastern USA from climate and pH. Roberts et al. ranked Arkansas waterbodies for giant salvinia early detection from a species distribution model and how hard removal would be. BayouBio is a much smaller visit planner for Houston that shows its own failed tests.'),
+      h('ul', null, [
+        ['Byers, J. E., McDowell, W. G., Dodd, S. R., Haynie, R. S., Pintor, L. M., & Wilde, S. B. (2013). Climate and pH predict the potential range of the invasive apple snail (Pomacea insularum) in the southeastern United States. PLOS ONE, 8(2), e56812.', '10.1371/journal.pone.0056812'],
+        ['Roberts, C. P., Grant, W. E., Horton, M. L., LaBrie, L. A. P., Peterson, M. R., Rogosch, J. S., & Wang, H.-H. (2024). Balancing ecology and practicality to rank waterbodies for preventative invasive species management. Ecological Solutions and Evidence, 5(3), e12362.', '10.1002/2688-8319.12362'],
+      ].map(([text, doi]) => h('li', null, `${text} `, h('a', { href: `https://doi.org/${doi}` }, `https://doi.org/${doi}`)))),
 
       h('h2', null, 'Literature'),
       h('ol', { class: 'refs' }, CITATIONS.map(c => h('li', null,

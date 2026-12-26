@@ -18,14 +18,14 @@ function download(name, type, text) {
     const caveats = plan => [
       'Score (0 to 1): how much a square looks like places where sightings were recorded. It is not the chance the species lives there.',
       'A square with no sighting is not confirmed clear.',
-      `The model expects ${f2(plan.expectedDetections)} of these visits to find a recordable sighting (random squares: ${f2(plan.randomExpected)}). That is its own estimate; no visit has been made.`,
-      'On hidden test areas the model ranks squares better overall, but its top 12 had fewer sightings than two simple rules.',
+      `These squares have a score total of ${f2(plan.expectedDetections)} (random squares: ${f2(plan.randomExpected)}). That is the model grading its own picks, not a count of what will be found. No visit has been made.`,
+      'On hidden test areas, distance from downtown alone usually ranked squares better than the model, and the model’s top 12 had fewer sightings than two simple rules.',
       'Bayou distances use hand-drawn lines. Square centres are not checked for access and may be water or private land.',
     ];
     const payload = (state, plan) => ({
       product: 'BayouBio field plan', dataFetched: R.provenance.snapshotFetch, budget: state.budget,
       abstainCellsAllowed: state.includeAbstain, target: 'Water hyacinth, giant salvinia, island or channeled apple snail (one pooled model)',
-      expectedRecordedPresenceVisits: +plan.expectedDetections.toFixed(2), randomEligibleCells: +plan.randomExpected.toFixed(2),
+      scoreTotal: +plan.expectedDetections.toFixed(2), randomSquaresScoreTotal: +plan.randomExpected.toFixed(2),
       straightLineKm: +plan.km.toFixed(1), caveats: caveats(plan),
       visits: plan.path.map(c => ({ visit: c.visit, priorityRank: c.rank, lat: c.lat, lon: c.lon, recordedPresenceLikelihood: +c.p.toFixed(3),
         bootstrapSd: +c.uncertainty.toFixed(3), verdict: c.verdict, locked: c.locked, kmToBayouProxy: +c.distWaterKm.toFixed(1) })),

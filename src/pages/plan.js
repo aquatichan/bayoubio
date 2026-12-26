@@ -4,7 +4,7 @@ const BB = window.BB;
 const { h, s, f2, coord, replace } = BB.dom;
 const W = 320, H = 190, L = 30, R = 8, T = 22, BOT = 26;
 
-// Expected recorded-presence visits against budget, for the plan and for random picks.
+// Sum of model scores against budget, for the plan and for random picks. Not a count of finds.
 function curveChart(curve, budget, onPick) {
   const max = curve.length - 1, top = Math.max(1, curve[max].expected, curve[max].random);
   const x = n => L + n / Math.max(1, max) * (W - L - R);
@@ -12,12 +12,12 @@ function curveChart(curve, budget, onPick) {
   const line = key => curve.map((p, i) => `${i ? 'L' : 'M'}${x(p.n).toFixed(1)} ${y(p[key]).toFixed(1)}`).join('');
   const here = curve[Math.min(budget, max)];
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'curve', role: 'img',
-    'aria-label': `At ${budget} visits the plan expects ${f2(here.expected)} recorded-presence visits and random picks expect ${f2(here.random)}.` },
+    'aria-label': `At ${budget} visits the picks have a score total of ${f2(here.expected)} and random squares ${f2(here.random)}.` },
     s('path', { d: `M${L} ${T}V${H - BOT}H${W - R}`, class: 'axis' }),
     [0, .5, 1].map(k => s('text', { x: L - 5, y: y(top * k) + 3, class: 'tick end' }, Math.round(top * k))),
     [0, 24, max].map(v => s('text', { x: x(v), y: H - BOT + 12, class: 'tick' }, v)),
     s('text', { x: (L + W) / 2, y: H - 2, class: 'tick' }, 'number of visits'),
-    s('text', { x: 2, y: 9, class: 'tick start' }, 'visits expected to find a sighting'),
+    s('text', { x: 2, y: 9, class: 'tick start' }, 'score total'),
     s('path', { d: line('random'), class: 'random' }), s('path', { d: line('expected'), class: 'expected' }),
     s('text', { x: x(max * .66), y: y(curve[Math.round(max * .66)].expected) - 8, class: 'name expected-name end' }, 'model’s picks'),
     s('text', { x: x(max * .66), y: y(curve[Math.round(max * .66)].random) + 15, class: 'name start' }, 'random squares'),
@@ -55,7 +55,7 @@ function curveChart(curve, budget, onPick) {
       h('aside', null,
         h('label', { class: 'budget', for: 'budget' }, 'Number of visits you can make'), h('div', { class: 'budget-row' }, big, slider),
         both, numbers, gain, chart,
-        h('p', { class: 'note' }, 'These are the model grading its own picks. No visit has been made. Click the chart to set the number.'),
+        h('p', { class: 'note' }, 'A score total is the model grading its own picks, not a count of finds. No visit has been made. Click the chart to set the number.'),
         cellPanel, lists, toggle.node,
         h('a', { class: 'button', href: '#/export' }, 'Open the field plan'))));
 
@@ -74,14 +74,14 @@ function curveChart(curve, budget, onPick) {
       slider.value = state.budget;
       big.textContent = state.budget;
       replace(numbers,
-        h('div', null, h('dt', null, 'Visits expected to find a recordable sighting'), h('dd', { class: 'num' }, f2(plan.expectedDetections))),
-        h('div', null, h('dt', null, 'Same number of random squares'), h('dd', { class: 'num' }, f2(plan.randomExpected))));
+        h('div', null, h('dt', null, 'Score total of your picks'), h('dd', { class: 'num' }, f2(plan.expectedDetections))),
+        h('div', null, h('dt', null, 'Score total of random squares'), h('dd', { class: 'num' }, f2(plan.randomExpected))));
       const curve = B.expectedCurve(M.A.cells, state);
       const here = Math.min(state.budget, curve.length - 1);
-      gain.textContent = (here ? `The last visit adds ${f2(curve[here].expected - curve[here - 1].expected)}. The route is ${plan.km.toFixed(0)} km in straight lines, not by road.` : 'Every square is left out. Allow some to make a plan.') +
+      gain.textContent = (here ? `The last visit adds ${f2(curve[here].expected - curve[here - 1].expected)} to the total. The route is ${plan.km.toFixed(0)} km in straight lines, not by road.` : 'Every square is left out. Allow some to make a plan.') +
         (plan.stops.length < state.budget ? ` Only ${plan.stops.length} squares can be visited.` : '') +
         (plan.locksLeftOut ? ` ${plan.locksLeftOut} locked ${plan.locksLeftOut === 1 ? 'square does' : 'squares do'} not fit this budget.` : '');
-      replace(chart, h('h3', null, 'The model expects its picks to beat random squares'), curveChart(curve, state.budget, v => store.set({ budget: v })));
+      replace(chart, h('h3', null, 'Its picks score higher than random squares'), curveChart(curve, state.budget, v => store.set({ budget: v })));
       replace(lists, chips('Locked', state.locks, store.toggleLock, 'unlock'), chips('Excluded', state.excludes, store.toggleExclude, 'allow'));
       toggle.set(state, plan);
       dossier(state, plan);

@@ -9,7 +9,7 @@ function steps() {
   const first = () => B.cellId(M.plan(BB.store.get()).stops[0]);
   const refused = B.cellId(A.cells.find(c => !c.count && c.verdict === 'abstain' && c.iy > 3 && c.ix > 3));
   const f = BB.dom.f2;
-  const at = budget => { BB.store.set({ budget }); const p = M.plan(BB.store.get()); return `${budget} visits: ${f(p.expectedDetections)} expected finds against ${f(p.randomExpected)} at random, by the model’s own estimate.`; };
+  const at = budget => { BB.store.set({ budget }); const p = M.plan(BB.store.get()); return `${budget} visits: score total ${f(p.expectedDetections)} against ${f(p.randomExpected)} for random squares. The model is grading its own picks.`; };
   return [
     ['mission', 25, () => `12 places to check, from ${BB.dom.n(A.recordsUsed)} public sightings. Test results are modest: AUC ${BB.dom.f3(A.aucModelMean)} (0.5 is a coin flip), against ${BB.dom.f3(A.aucWaterMean)} and ${BB.dom.f3(A.aucDensityMean)} for two simple rules.`],
     ['map', 15, () => { BB.store.set({ selected: first() }); BB.page().set({ focus: 'all' }); return 'A “survey first” square: no sighting yet, a high score, and the reasons beside it.'; }],

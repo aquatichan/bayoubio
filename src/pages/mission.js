@@ -20,7 +20,7 @@ const { h, f2, f3, n, replace } = BB.dom;
         h('p', null, h('b', null, 'Start here: '), 'the pink numbers on the map are the places to visit, in order. Then choose your own number of visits.')),
       h('div', { class: 'mission-map' }, map.node, BB.legend('ramp', 'abstain', ...(store.get().species === 'all' ? [] : ['record']), 'route', 'bayou')),
       h('aside', null, poster,
-        h('p', { class: 'catch' }, `Treat it as a lead, not an answer: it ranks hidden test squares a bit better than chance, but its top ${rk.top.length} found fewer sightings than two simple rules. `, h('a', { href: '#/proof' }, 'See the test.')),
+        h('p', { class: 'catch' }, `Treat it as a lead, not an answer: on hidden test areas, distance from downtown alone usually ranked squares better, and the model’s top ${rk.top.length} found fewer sightings than two simple rules. `, h('a', { href: '#/proof' }, 'See the test.')),
         h('a', { class: 'button', href: '#/plan' }, 'Choose your number of visits'))));
 
     function update() {
@@ -29,7 +29,7 @@ const { h, f2, f3, n, replace } = BB.dom;
       replace(poster,
         stat(String(plan.stops.length), 'places to visit'),
         stat(String(plan.eligibleCount), 'squares (about 5 km) with no sighting yet that could be visited'),
-        stat(f2(plan.expectedDetections), `of ${plan.stops.length} visits expected to find something to record (random: ${f2(plan.randomExpected)}). The model's own estimate, not a field result.`));
+        stat(f2(plan.expectedDetections), `score total of these squares, out of a possible ${plan.stops.length} (random squares: ${f2(plan.randomExpected)}). The model grading itself, not a count of finds.`));
     }
     update();
     return { update };

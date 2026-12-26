@@ -190,3 +190,4 @@ code{font-family:var(--num);font-size:.88em}
   .pipeline li{grid-template-columns:2.5ch 1fr}
   .pipeline span{grid-column:2}
 }
+.method li a{overflow-wrap:anywhere}

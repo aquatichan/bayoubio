@@ -193,6 +193,9 @@ test('robustness and ablation figures quoted in the app', () => {
   assert.equal(x.blockings.length, 29);
   assert.equal(x.beatsWater, 27);
   assert.equal(x.beatsDensity, 19);
+  assert.equal(x.beatsDowntown, 9);
+  assert.equal(x.modelAllLayouts.toFixed(3), '0.616');
+  assert.equal(x.downtownAllLayouts.toFixed(3), '0.634');
   assert.equal(x.distanceFromDowntownOnly.toFixed(3), '0.604');
   assert.equal(x.withoutDowntown.toFixed(3), '0.603');
 });
@@ -203,7 +206,7 @@ test('the written results match the build', () => {
     const doc = readFileSync(new URL(file, import.meta.url), 'utf8');
     for (const v of [A.aucModelMean.toFixed(3), A.aucWaterMean.toFixed(3), A.aucDensityMean.toFixed(3),
       A.ranking.expectedDetections.toFixed(2), A.ranking.randomExpected.toFixed(2),
-      x.distanceFromDowntownOnly.toFixed(3), `${r.tallow.presenceCells} of ${r.tallow.totalCells}`,
+      x.distanceFromDowntownOnly.toFixed(3), x.modelAllLayouts.toFixed(3), x.downtownAllLayouts.toFixed(3), `${r.tallow.presenceCells} of ${r.tallow.totalCells}`,
       String(x.beatsWater), String(x.beatsDensity)]) assert.ok(doc.includes(v), `${file}: ${v}`);
   }
 });
@@ -342,7 +345,7 @@ test('claim language: no banned claims in the app, the Devpost draft or the vide
 test('required wording is on screen', () => {
   const ui = UI.map(read).join('\n');
   for (const phrase of ['Presence-only GBIF records — recorded-presence likelihood, not occupancy.', 'presence/background', 'unsurveyed',
-    'abstain', 'Spatial-block holdout', 'model-internal expectation']) assert.ok(ui.toLowerCase().includes(phrase.toLowerCase()), phrase);
+    'abstain', 'Spatial-block holdout', 'not a count of']) assert.ok(ui.toLowerCase().includes(phrase.toLowerCase()), phrase);
 });
 
 test('no banned decoration or title separators', () => {
@@ -360,7 +363,7 @@ test('all ten references appear on the Method page and in the README', () => {
 test('numbers typed by hand into page copy match the build', () => {
   const r = results(), A = r.aquatic;
   const has = (f, text) => assert.ok(read(f).includes(text), `${f}: ${text}`);
-  has('src/pages/method.js', `${A.ranking.expectedDetections.toFixed(2)} is a model-internal expectation`);
+  has('src/pages/method.js', `${A.ranking.expectedDetections.toFixed(2)} is a sum of model scores`);
   has('src/pages/method.js', `only ${r.species.salvinia.usable} records`);
   has('src/pages/proof.js', `only ${A.calibration[0].n} cells fall`);
   has('src/pages/proof.js', `${r.tallow.presenceCells} of ${r.tallow.totalCells} cells: nearly everywhere`);

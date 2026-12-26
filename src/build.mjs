@@ -135,7 +135,8 @@ function robustness(model) {
   model.cells.forEach(m => Object.assign(cells[m.iy * 18 + m.ix], { count: m.count, y: m.y }));
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
   const cv = (features, size, ox, oy) => {
-    const scores = { model: [], water: [], density: [] };
+    const scores = { model: [], water: [], density: [], downtown: [] };
+    const downtown = ['distDowntownKm', 'effortProximity'];
     for (let fold = 0; fold < 3; fold++) {
       const tr = cells.filter(c => blockFold(c, { size, ox, oy }) !== fold);
       const te = cells.filter(c => blockFold(c, { size, ox, oy }) === fold);
@@ -143,10 +144,12 @@ function robustness(model) {
       const y = te.map(c => c.y);
       scores.model.push(auc(te.map(c => predict(m, features.map(f => c[f]))), y));
       scores.water.push(auc(te.map(c => -c.distWaterKm), y));
+      const d = trainLogistic(tr.map(c => downtown.map(f => c[f])), tr.map(c => c.y));
+      scores.downtown.push(auc(te.map(c => predict(d, downtown.map(f => c[f]))), y));
       scores.density.push(auc(te.map(c => tr.reduce((s, o) =>
         s + (Math.abs(o.ix - c.ix) <= 1 && Math.abs(o.iy - c.iy) <= 1 ? o.count : 0), 0)), y));
     }
-    return { size, ox, oy, model: mean(scores.model), water: mean(scores.water), density: mean(scores.density) };
+    return { size, ox, oy, model: mean(scores.model), water: mean(scores.water), density: mean(scores.density), downtown: mean(scores.downtown) };
   };
   const blockings = [];
   for (const size of [2, 3, 4]) for (let ox = 0; ox < size; ox++) for (let oy = 0; oy < size; oy++)
@@ -156,6 +159,9 @@ function robustness(model) {
     blockings,
     beatsWater: blockings.filter(b => b.model > b.water).length,
     beatsDensity: blockings.filter(b => b.model > b.density).length,
+    beatsDowntown: blockings.filter(b => b.model > b.downtown).length,
+    modelAllLayouts: mean(blockings.map(b => b.model)),
+    downtownAllLayouts: mean(blockings.map(b => b.downtown)),
     distanceFromDowntownOnly: headline(['distDowntownKm', 'effortProximity']),
     withoutDowntown: headline(FEATURES.filter(f => f !== 'distDowntownKm' && f !== 'effortProximity')),
     densityZeroCells: cells.filter(c => c.ix % 3 === 1 && c.iy % 3 === 1).length,
@@ -217,24 +223,28 @@ console.log(JSON.stringify(results.species, null, 1));
 // SOURCES.md: every GBIF dataset that contributed a used record, with its share.
 const datasets = JSON.parse(readFileSync(new URL('../data/snapshot/datasets.json', import.meta.url), 'utf8'));
 const used = {};
-for (const { pts } of Object.values(loaded)) for (const p of pts) used[p.datasetKey] = (used[p.datasetKey] || 0) + 1;
+for (const [k, { pts }] of Object.entries(loaded)) for (const p of pts) {
+  const u = used[p.datasetKey] ??= { aquatic: 0, tallow: 0 };
+  u[k === 'triadica' ? 'tallow' : 'aquatic']++;
+}
+const aquaticByNc = aquatic.speciesKeys.reduce((s, k) => s + (SPECIES[k].licenses['by-nc'] ?? 0), 0);
 writeFileSync(new URL('../SOURCES.md', import.meta.url), `# Sources
 
 ## Occurrence data
 GBIF occurrence search API, https://api.gbif.org/v1/occurrence/search, snapshot fetched ${fetched}.
 Query per species: \`${results.query}\`.
 Records keep their publishers' licences (CC0, CC BY or CC BY-NC; counts per species are in \`data/results.json\`).
-This is a non-commercial student project.
+${aquaticByNc} of the ${aquatic.recordsUsed} aquatic records are CC BY-NC, so this is a non-commercial student project and the data must not be reused commercially.
+The snapshot in \`data/snapshot/\` keeps each record's GBIF key and licence but not observer names. The observer and publisher of any record are at \`https://www.gbif.org/occurrence/<key>\`.
+A GBIF derived-dataset DOI has not been registered.
 
-| Records used | Dataset | DOI |
-|---:|---|---|
-${Object.entries(used).sort((a, b) => b[1] - a[1]).map(([k, n]) =>
-  `| ${n} | [${(datasets[k]?.title ?? k).replace(/\|/g, '/')}](https://www.gbif.org/dataset/${k}) | ${datasets[k]?.doi ?? 'none listed'} |`).join('\n')}
+| Aquatic records | Tallow records | Dataset | DOI |
+|---:|---:|---|---|
+${Object.entries(used).sort((a, b) => b[1].aquatic - a[1].aquatic || b[1].tallow - a[1].tallow).map(([k, n]) =>
+  `| ${n.aquatic} | ${n.tallow} | [${(datasets[k]?.title ?? k).replace(/\|/g, '/')}](https://www.gbif.org/dataset/${k}) | ${datasets[k]?.doi?.split('+')[0] ?? 'none listed'} |`).join('\n')}
 
 ## Background reading
 - Texas Parks and Wildlife, aquatic invasive plants: https://tpwd.texas.gov/landwater/water/aquatic-invasives/aquatic_invasive_plants.phtml
-- Galveston Bay Estuary Program, invasive species guide: https://gbep.texas.gov/invasive-species-guide/
-- H-GAC, Armand Bayou Watershed Protection Plan summary: https://www.h-gac.com/getmedia/1c133e79-359d-4fea-924c-4a19101dfe84/ab_wpp_armand_bayou_executive_summary
 
 ## Font
 Bricolage Grotesque, SIL Open Font License 1.1 (\`fonts/OFL.txt\`).

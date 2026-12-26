@@ -1,6 +1,6 @@
 # BayouBio
 
-BayouBio spends a 12-visit survey budget where Houston aquatic invasives are likeliest to be recorded — AUC 0.638 vs 0.579/0.563 baselines on 1,100 real GBIF records, spatial-block held out.
+BayouBio spends a 12-visit survey budget on the squares that look most like places where Houston aquatic invasives have been reported, using 1,100 real GBIF records. It is a planning tool, not a proven predictor. On the quoted held-out setup it scored AUC 0.638 against 0.579 and 0.563 for two simple rules, but across 29 setups a model that only knows distance from downtown did better (0.634 against 0.616), and its top 12 squares held fewer sightings than the simple rules.
 
 Presence-only GBIF records — recorded-presence likelihood, not occupancy. Bayou lines are a hand-drawn proxy.
 
@@ -53,14 +53,16 @@ Pages are classic scripts because browsers block ES modules on `file://`. `lib.b
 | Distance to water | 0.579 | 9 |
 | Record density | 0.563 | 8 |
 
-- 12 visits over 81 unrecorded, non-abstain cells: 7.66 expected against 5.23 random. A model-internal expectation.
+- 12 visits over 81 unrecorded, non-abstain cells: score total 7.66 against 5.23 for random cells. That is a sum of model scores, not a count of expected finds.
 - Verdicts over 216 cells: survey-first 41, monitor 115, lower-priority 12, abstain 48.
 - 29 block layouts: ahead of distance to water in 27, ahead of record density in 19.
+- The same 29 layouts: ahead of distance from downtown alone in only 9 (average 0.634 for downtown, 0.616 for the model). We cannot show habitat signal beyond where people report.
+- AUC is scored over all 216 cells, while the plan picks only unrecorded ones, so the plan itself is untested.
 - Distance from downtown alone: 0.604. Model without it: 0.603.
 - Chinese tallow control: recorded in 185 of 216 cells; model 0.571, density 0.644.
 
 ## Data
-1,100 aquatic records: water hyacinth 332, giant salvinia 41, island apple snail 690, channeled apple snail 37, pooled. Fetched 2026-12-22. The snapshot in `data/snapshot/` was fetched again on 2026-12-25 and gave the same count in every cell. Observer names are not stored. Records keep their publishers' licences; datasets are credited in `SOURCES.md`.
+1,100 aquatic records: water hyacinth 332, giant salvinia 41, island apple snail 690, channeled apple snail 37, pooled. Fetched 2026-12-22. The snapshot in `data/snapshot/` was fetched again on 2026-12-25 and gave the same count in every cell. Observer names are not stored. Records keep their publishers' licences (712 of the 1,100 are CC BY-NC, so no commercial reuse); datasets are credited in `SOURCES.md`.
 
 ## Limits
 - Presence-only: no record may mean unsurveyed, inaccessible or not there. The model cannot tell.
@@ -72,15 +74,23 @@ Pages are classic scripts because browsers block ES modules on `file://`. `lib.b
 - The route is a straight-line visiting order, not a road route.
 - Abstain thresholds are hand-set, and the bootstrap spread is probably too narrow.
 
+## Earlier work
+Ranking places to look for these invaders is not new.
+
+- Byers, J. E., McDowell, W. G., Dodd, S. R., Haynie, R. S., Pintor, L. M., & Wilde, S. B. (2013). Climate and pH predict the potential range of the invasive apple snail (Pomacea insularum) in the southeastern United States. PLOS ONE, 8(2), e56812. https://doi.org/10.1371/journal.pone.0056812
+- Roberts, C. P., Grant, W. E., Horton, M. L., LaBrie, L. A. P., Peterson, M. R., Rogosch, J. S., & Wang, H.-H. (2024). Balancing ecology and practicality to rank waterbodies for preventative invasive species management. Ecological Solutions and Evidence, 5(3), e12362. https://doi.org/10.1002/2688-8319.12362
+
+BayouBio is a much smaller visit planner for Houston that shows its own failed tests.
+
 ## References
 Bibliographic details were checked against Crossref on 2026-12-25.
 
 1. Guillera-Arroita, G., Lahoz-Monfort, J. J., Elith, J., Gordon, A., Kujala, H., Lentini, P. E., McCarthy, M. A., Tingley, R., & Wintle, B. A. (2015). Is my species distribution model fit for purpose? Matching data and models to applications. Global Ecology and Biogeography, 24(3), 276–292. https://doi.org/10.1111/geb.12268
-   *Used for:* Presence/background data can rank places against each other. It cannot say how likely an invader is to be there. Hence recorded-presence likelihood, abstention and the unrecorded-cell pool.
+   *Used for:* What presence records can tell depends on who looked where. They cannot say how likely an invader is to be there. Hence recorded-presence likelihood, abstention and the unrecorded-cell pool.
 2. Yackulic, C. B., Chandler, R., Zipkin, E. F., Royle, J. A., Nichols, J. D., Campbell Grant, E. H., & Veran, S. (2013). Presence-only modelling using MAXENT: When can we trust the inferences?. Methods in Ecology and Evolution, 4(3), 236–243. https://doi.org/10.1111/2041-210x.12004
    *Used for:* A warning, not our algorithm: presence-only output is easy to misread when sampling bias and detection are ignored. Hence the standing label and the effort feature.
 3. Phillips, S. J., Dudík, M., Elith, J., Graham, C. H., Lehmann, A., Leathwick, J., & Ferrier, S. (2009). Sample selection bias and presence-only distribution models: Implications for background and pseudo-absence data. Ecological Applications, 19(1), 181–197. https://doi.org/10.1890/07-2153.1
-   *Used for:* What counts as background is a modelling decision, so ours is stated above. Blocking cannot remove observer bias.
+   *Used for:* What counts as background is a modelling decision. The paper corrects bias with a background drawn from related sightings; we did not do that.
 4. Warton, D. I., & Shepherd, L. C. (2010). Poisson point process models solve the “pseudo-absence problem” for presence-only data in ecology. The Annals of Applied Statistics, 4(3), 1383–1402. https://doi.org/10.1214/10-AOAS331
    *Used for:* An interpretive frame: presence-only data describe where records happen, and background cells are not surveyed-empty. We do not fit a point process.
 5. Elith, J., Phillips, S. J., Hastie, T., Dudík, M., Chee, Y. E., & Yates, C. J. (2011). A statistical explanation of MaxEnt for ecologists. Diversity and Distributions, 17(1), 43–57. https://doi.org/10.1111/j.1472-4642.2010.00725.x

@@ -19,10 +19,10 @@ function dots(host, rows, lo, hi) {
 }
 
 function swarm(X) {
-  const diffs = X.blockings.flatMap(b => [b.model - b.water, b.model - b.density]);
+  const diffs = X.blockings.flatMap(b => [b.model - b.water, b.model - b.density, b.model - b.downtown]);
   const span = Math.ceil(Math.max(...diffs.map(Math.abs)) * 20) / 20;
   const at = v => (v + span) / (2 * span) * 100;
-  return h('div', null, [['water', 'distance to water', X.beatsWater], ['density', 'nearby records', X.beatsDensity]].map(([key, label, wins]) => {
+  return h('div', null, [['water', 'distance to water', X.beatsWater], ['density', 'nearby records', X.beatsDensity], ['downtown', 'distance from downtown only', X.beatsDowntown]].map(([key, label, wins]) => {
     const track = h('div', { class: 'track zeroed' }), stack = {};
     for (const b of X.blockings) {
       const d = b.model - b[key], bin = Math.round(at(d) / 3);
@@ -81,12 +81,12 @@ function swarm(X) {
         h('div', { class: 'stage' }, map.node, legend),
         h('aside', null, foldChoice.node, foldScores, pickChoice.node, mapNote)),
       h('div', { class: 'scores' },
-        score('The model ranks hidden squares better', [['BayouBio model', f3(A.aucModelMean), true], ['Distance to water', f3(A.aucWaterMean)], ['Nearby records', f3(A.aucDensityMean)]],
+        score('In this setup it beats both simple rules', [['BayouBio model', f3(A.aucModelMean), true], ['Distance to water', f3(A.aucWaterMean)], ['Nearby records', f3(A.aucDensityMean)]],
           `AUC: how often a square with sightings is ranked above one without. 0.5 is a coin flip, 1.0 is perfect, so this is a modest win. Three groups: ${A.aucModelFolds.map(f3).join(' / ')}. All pooled: ${f3(A.aucOofPooled)}. Data: ${n(A.recordsUsed)} records in ${A.totalCells} squares.`),
         score('But its top 12 picks find fewer', [['BayouBio model', `${rk.oofCaptureModel}`, true], ['Distance to water', `${rk.oofCaptureWater}`], ['Nearby records', `${rk.oofCaptureDensity}`]],
           'Of each method’s 12 top-ranked hidden squares, how many had sightings (higher is better). The model loses this one. A good AUC does not prove a good plan (Lobo et al. 2008).')),
-      h('section', null, h('h2', null, 'The win over distance to water holds up; the other is shakier'),
-        h('p', null, `We redrew the hidden blocks ${X.blockings.length} ways. The model beat distance to water in ${X.beatsWater} of them, but beat nearby records in only ${X.beatsDensity}.`), swarm(X)),
+      h('section', null, h('h2', null, 'Redrawn 29 ways, distance from downtown alone does better'),
+        h('p', null, `We redrew the hidden blocks ${X.blockings.length} ways. The model beat distance to water in ${X.beatsWater} and nearby records in ${X.beatsDensity}. But a model that only knows how far a square is from downtown, a stand-in for where people look, lost to ours in just ${X.beatsDowntown} (average ${f3(X.downtownAllLayouts)} against our ${f3(X.modelAllLayouts)}). So we cannot show the model has learned where these species live, beyond where people report things.`), swarm(X)),
       h('section', null, h('h2', null, 'Low scores cannot be trusted'), cal,
         h('p', null, `${Math.round(bins[0].observedRate * 100)}% of the squares scored under 0.2 had sightings, though only 9 cells fall there. Scores from 0.6 to 0.8 were close to what happened.`)),
       h('section', null, h('h2', null, 'Most scores swing by 0.05 to 0.09'), spread),
