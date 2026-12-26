@@ -1,0 +1,8 @@
+:root{
+  --bg:#111817; --raise:#1b2524; --line:#2e3b39; --cream:#f4efe0; --muted:#b3c4ba;
+  --ink:#0a1211; --pink:#ff6b95; --water:#8fc7f0; --accent:#7fd4bd; --miss:#f5bd4f;
+  /* Recorded-presence likelihood: one hue, five lightness steps. Grey means abstain. */
+  --b0:#1b302d; --b1:#21483f; --b2:#2a6254; --b3:#357f6c; --b4:#46a58c; --na:#4a4f4e;
+  --gap:var(--bg);
+  --num:PlexMono,ui-monospace,Menlo,monospace;
+}

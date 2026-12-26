@@ -1,72 +1,63 @@
-# BayouBio — Devpost writeup draft (rubric-mapped)
+# BayouBio
 
-Team note: packet is ready solo or with a named team; the team-required vs solo
-conflict is UNRESOLVED and flagged in README — verify on Devpost before freeze.
-AI disclosure: Muse (Anthropic) built and analyzed this under Aaron Qin's
-direction; full disclosure in README. Data: GBIF, presence-only (caveats below).
+Where should someone look first for invasive water plants and snails in Houston's bayous (slow creeks and rivers)? BayouBio picks 12 places to check, from 1,100 public sightings on GBIF. Its ranking is modest: AUC 0.638 (0.5 is a coin flip, 1.0 is perfect) against 0.579 and 0.563 for two simple rules, tested on parts of the map it never saw.
 
-## The problem
-Houston's bayous carry water hyacinth, giant salvinia, and apple snails — aquatic
-invasives that choke waterways and that agencies treat with biocontrol, herbicide,
-and mechanical removal. Field crews can't survey everywhere. The decision that
-matters is not "show dots on a map" but "**which 12 sites do we visit first, and
-where should we admit we don't know?**"
+## Inspiration
+Water hyacinth, giant salvinia and apple snails are in Houston's bayous, and whoever checks for them can only visit so many places. Public sighting data says where people have recorded them. It does not say where nobody has looked. I wanted a tool that spends a small survey budget well and is open about the difference.
 
-## What we built
-A static web app over a ~5 km grid of Houston/Harris County (216 cells) using
-**1,100 real GBIF occurrence records** (fetched 2026-12-22; hyacinth 332 usable,
-giant salvinia 41, apple snails 727) pooled as "aquatic invasive recorded
-presence" (106/216 cells). A presence/background logistic model (distance to a
-hand-digitized bayou proxy, observer-effort proxy, location) produces a
-recorded-presence likelihood per cell, bootstrap uncertainty, a three-state
-verdict (survey-first / monitor / lower-priority) with an explicit **abstain**
-state (48 cells), and a 12-visit *discovery* ranking over the 81 unrecorded,
-non-abstain cells with expected-coverage math (7.66 expected recorded-presence
-cells vs 5.23 random eligible cells, model-internal; 21.7% of eligible-pool
-predicted presence mass). Already-recorded cells are excluded — visiting them
-discovers nothing.
+## What it is good for
+It is a planning and checking tool, not a better predictor: in the top 12 a simple near-water rule did better. The app puts both plans on one map, shows which squares have no reported sighting, marks where the model will not make a call, and prints a sheet with how to report a find. No report on record does not mean nobody has looked there.
 
-## Rubric mapping
-- **Scientific Accuracy (30%)** — Presence-only data treated as presence-only:
-  no fabricated absences, probabilities labeled recorded-presence likelihood,
-  observer-effort bias named and modeled as a disclosed proxy, spatial-block
-  holdout instead of leaky random splits, calibration reported, species pooled
-  only with justification (salvinia's 41 records can't stand alone), tallow
-  saturation recognized instead of modeled anyway.
-- **Innovation and Creativity (25%)** — The wedge vs generic biodiversity
-  dashboards: a decision under a fixed visit budget + an abstention state +
-  validation against naive baselines, including publishing where the model
-  *loses* (out-of-fold top-12 capture 7 vs 9 water / 8 density for baselines despite winning
-  AUC 0.638 vs 0.579/0.563).
-- **Potential Impact (20%)** — A survey-priority hypothesis a Houston crew,
-  school, or watershed group could actually field-check; abstain cells tell
-  them where new observations are most informative. Houston-local species and
-  bayous, not a generic demo.
-- **Execution and Quality (15%)** — Working static app (no CDN), reproducible
-  pipeline (`node src/build.mjs` from raw GBIF responses), 11 passing unit
-  tests covering AUC/holdout/calibration/abstention/ranking math.
-- **Presentation (10%)** — One story: grid → ranked 12-visit plan → validation
-  table → honesty ledger. Every number in the app traces to `data/results.json`.
+## Scientific rigour
+The model is a presence/background logistic regression, tested by hiding whole blocks of map. It ranks hidden squares modestly better than two simple rules (AUC 0.638 against 0.579 and 0.563), but its top 12 held 7 squares with sightings against 9 and 8. Scores under 0.2 were unreliable. Records show where people reported a species, not everywhere it lives.
 
-## Validation (exact)
-Spatial-block holdout (3 folds of ~15 km blocks): model AUC 0.669/0.617/0.629,
-mean **0.638**; distance-to-water baseline 0.579; historical-density baseline
-0.563. Calibration (out-of-fold): predicted 0.6–0.8 bin observed 0.65 (n=54,
-well calibrated); low bins under-predict (0.16 predicted vs 0.56 observed,
-n=9) — presence-only data make "low probability" cells often just unsurveyed,
-exactly the bias we flag. Chinese tallow negative control: 185/216 cells
-already recorded; model 0.571 vs density 0.644 — saturated, don't model.
+## Innovation
+The plan is shown next to a simple rival, "go nearest a bayou". At 12 visits they share 6 squares. We tested whether agreement helps: on hidden areas the shared picks had sightings 3 of 5 times, no better than the model alone, and we say so. The model also refuses to call 48 squares.
 
-## Presence-only bias caveats
-No trustworthy absences; records are mostly iNaturalist human observations, so
-effort (parks, trails, downtown) confounds biology. AUC is
-presence-vs-background. Records span decades (hyacinth 1903–2026). Bayou
-geometry is a hand-digitized proxy, not authoritative hydrography. No
-water-quality layer is claimed — no verified downloadable source was in hand.
-Treat the ranking as a survey hypothesis to field-check, strongest where the
-model does not abstain.
+## Impact
+Water hyacinth and giant salvinia form floating mats that block boats and harm water life; giant salvinia can double its coverage in a week (Texas Parks and Wildlife). Apple snails eat water plants and can carry rat lungworm. A volunteer team or field surveyor prints the plan, photographs what they find, and reports it: the TexasInvasives Report It! form for salvinia and apple snails, invasives@shsu.edu for water hyacinth, or AquaticInvasives@tpwd.texas.gov. No group has used it yet.
 
-## What's next
-Field-check abstain cells (highest information gain), target-group background
-sampling to correct effort bias, real hydrography + TPWD treatment records,
-species-specific models where record counts allow.
+## Execution
+Seven pages in plain HTML, CSS and JavaScript. No server or key, works offline. 39 tests cover the math, the data and the wording.
+
+## Presentation
+The first screen says what a bayou is, what to do first and how far to trust the result. A 2-minute tour walks the whole app.
+
+## What it does
+- **Survey Map.** 216 map squares (cells) of about 5 km over a hand-drawn bayou proxy. Each cell shows its recorded-presence likelihood, how much resamples disagree, and why it scores that way. On 48 squares the model is too unsure and makes no call (abstains).
+- **Planner.** Drag the budget from 4 to 24 visits and the route redraws over cells with no records. Lock cells in or leave them out. At 12 visits the model expects 7.66 recorded-presence visits against 5.23 for random eligible cells, out of 81 eligible. This is a model-internal expectation, not a field result.
+- **Test results.** Which blocks were held out, the scores against two baselines, calibration, and a negative control.
+- **How sure.** Play the 60 resamples and see the difference between recorded, unrecorded and abstained cells.
+- **Field Plan.** A printable sheet with blank "visited" and "seen" boxes, plus CSV and JSON.
+
+## How I built it
+GBIF records (fetched 2026-12-22, location uncertainty above 10 km dropped) go into a presence/background logistic regression on distance to the bayou proxy, distance to downtown as an observer-effort proxy, and position. It is scored by spatial-block holdout in 3 folds against distance to water and historical record density. The app is plain HTML, CSS and JavaScript: seven pages, shared state, no server, no API key, works offline. 39 tests cover the math, the data and the wording.
+
+## What the numbers say, including the bad ones
+| | AUC on hidden blocks | Recorded cells in its top 12 |
+|---|---|---|
+| BayouBio model | **0.638** | **7** |
+| Distance to water | 0.579 | 9 |
+| Record density | 0.563 | 8 |
+
+- The model wins on AUC and loses the top-12 test.
+- I redrew the holdout blocks 29 ways. The model beat distance to water in 27 and record density in only 19, so the second win is not solid.
+- Distance from downtown alone scores 0.604. Much of what the model learns is where people look.
+- Chinese tallow is already recorded in 185 of 216 cells. There the model's AUC is 0.571 against 0.644 for density, so BayouBio makes no tallow plan.
+
+## Challenges
+The data only holds sightings. I could not treat an empty cell as a surveyed one, so every number is about where species get recorded. An unrecorded cell may simply be unsurveyed.
+
+## What I learned
+A ranking can score better on average and still be worse at the top of the list, and the top of the list is what a survey crew uses. So both scoreboards are on the same page at the same size.
+
+## What is next
+Visit the planned cells and record what is found, including nothing. Those would be the first real absences and the first test of the 7.66 estimate. Then replace the hand-drawn bayou lines with real hydrography.
+
+## Data and references
+Occurrence data from GBIF, mostly iNaturalist, credited by dataset in `SOURCES.md`. Method references are on the app's Method page and in the README, including Guillera-Arroita et al. 2015, Roberts et al. 2017, Ploton et al. 2020 and Lobo et al. 2008.
+
+## AI disclosure
+I used AI tools heavily. Muse (Meta) researched the brief and wrote the first analysis code and draft. A GPT mock-up suggested the map with route pins. Claude (Anthropic) audited the analysis, added the robustness checks and built the app. The data is real GBIF data; nothing is synthetic. The bayou lines are a hand-drawn proxy, and presence-only limits apply to every result.
+
+Harm and reporting sources: https://tpwd.texas.gov/landwater/water/aquatic-invasives/ , https://tpwd.texas.gov/huntwild/wild/species/exotic/index.phtml , https://texasinvasives.org/action/report.php , https://tsusinvasives.org/home/database/eichhornia-crassipes , https://tsusinvasives.org/home/database/salvinia-molesta , https://tsusinvasives.org/home/database/pomacea-maculata

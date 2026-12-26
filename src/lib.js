@@ -10,16 +10,19 @@ export function haversineKm(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-// Distance from point to segment, km (local equirectangular approx — fine at city scale)
-export function distToSegmentKm(p, a, b) {
-  const kx = 96.5, ky = 110.9; // km per degree near Houston
+export const KM_PER_DEG = { lon: 96.5, lat: 110.9 }; // near Houston
+
+// Nearest point to p on segment a-b (local equirectangular approx — fine at city scale)
+export function nearestOnSegment(p, a, b) {
+  const { lon: kx, lat: ky } = KM_PER_DEG;
   const px = p.lon * kx, py = p.lat * ky;
   const ax = a.lon * kx, ay = a.lat * ky, bx = b.lon * kx, by = b.lat * ky;
   const dx = bx - ax, dy = by - ay;
   const t = dx === 0 && dy === 0 ? 0 :
     Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
-  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  return { lon: (ax + t * dx) / kx, lat: (ay + t * dy) / ky, km: Math.hypot(px - (ax + t * dx), py - (ay + t * dy)) };
 }
+export const distToSegmentKm = (p, a, b) => nearestOnSegment(p, a, b).km;
 
 // Hand-digitized APPROXIMATE bayou centerline proxy (not authoritative hydrography).
 // Endpoints eyeballed from general Houston geography; labeled as proxy everywhere.
@@ -36,6 +39,11 @@ export const BAYOU_PROXY = [
   [{ lon: -95.05, lat: 29.95 }, { lon: -95.02, lat: 29.75 }], // Cedar Bayou
 ];
 export const DOWNTOWN = { lon: -95.37, lat: 29.76 }; // observer-effort proxy anchor
+
+export function nearestOnBayou(p) {
+  return BAYOU_PROXY.map(([a, b]) => nearestOnSegment(p, a, b))
+    .reduce((best, q) => q.km < best.km ? q : best);
+}
 
 export function cellFeatures(lon, lat) {
   const p = { lon, lat };
@@ -70,9 +78,10 @@ export function cellIndex(lon, lat) {
 }
 
 // Spatial block fold: 3x3-cell blocks (~15 km), 3 folds — neighbouring cells
-// share a fold so proximity cannot leak presence into the holdout.
-export function blockFold(cell) {
-  const bx = Math.floor(cell.ix / 3), by = Math.floor(cell.iy / 3);
+// share a fold, which reduces (does not remove) proximity leakage.
+// size/ox/oy move the blocks for the robustness sweep; defaults are the headline blocking.
+export function blockFold(cell, { size = 3, ox = 0, oy = 0 } = {}) {
+  const bx = Math.floor((cell.ix + ox) / size), by = Math.floor((cell.iy + oy) / size);
   return (bx + 2 * by) % 3;
 }
 
@@ -130,10 +139,38 @@ export function calibrationBins(probs, labels, bins = 5) {
 
 // Three-state verdict. Abstain = model should not be trusted for this cell yet.
 export function verdict(p, uncertainty) {
-  if (uncertainty > 0.15 || (p >= 0.35 && p <= 0.65 && uncertainty > 0.08)) return 'abstain';
+  if (abstainReason(p, uncertainty)) return 'abstain';
   if (p >= 0.6) return 'survey-first';
   if (p <= 0.25) return 'lower-priority';
   return 'monitor';
+}
+
+// Which abstention rule fired: 'spread' (resamples disagree), 'coinflip'
+// (mid likelihood and shaky), or null (not abstaining).
+export function abstainReason(p, uncertainty) {
+  if (uncertainty > 0.15) return 'spread';
+  if (p >= 0.35 && p <= 0.65 && uncertainty > 0.08) return 'coinflip';
+  return null;
+}
+
+// A visit to a cell that already has records discovers nothing.
+// The simple rule shown beside the model's plan: the same eligible cells, nearest a drawn bayou first.
+export function nearWaterPlan(cells, { budget = 12, excludes = [], includeAbstain = false } = {}) {
+  const out = new Set(excludes);
+  return planPool(cells, { includeAbstain }).filter(c => !out.has(cellId(c)))
+    .sort((a, b) => a.distWaterKm - b.distWaterKm).slice(0, budget);
+}
+
+export const isDiscoveryEligible = c => c.count === 0 && c.verdict !== 'abstain';
+
+export const cellId = c => c.iy * Math.round((BBOX.lonMax - BBOX.lonMin) / CELL) + c.ix;
+
+export function planCsv(stops) {
+  return ['# BayouBio survey plan. Model estimate of recorded-presence likelihood (not occupancy) from presence-only GBIF data. An unrecorded cell may be unsurveyed. Bayou distance uses a hand-drawn proxy; cell centres are not checked for access.',
+    'visit,priority_rank,lat,lon,recorded_presence_likelihood,bootstrap_sd,verdict,locked,km_to_bayou_proxy',
+    ...stops.map((c, i) => [i + 1, c.rank ?? i + 1, c.lat.toFixed(3), c.lon.toFixed(3), c.p.toFixed(3), c.uncertainty.toFixed(3),
+      c.verdict ?? '', c.locked ? 'yes' : 'no', c.distWaterKm.toFixed(1)].join(',')),
+  ].join('\n') + '\n';
 }
 
 // Rank cells under a fixed visit budget by p discounted by uncertainty.
@@ -154,4 +191,75 @@ export function rankBudget(cells, budget, eligible = () => true) {
     coverageShare: totalP ? top.reduce((s, c) => s + c.p, 0) / totalP : 0,
     randomExpected: pool.length ? budget * (totalP / pool.length) : 0,
   };
+}
+
+// ---- planning on top of the verified ranking (nothing above is re-fitted) ----
+const score = c => c.p * (1 - c.uncertainty);
+
+// Cells a plan may use. includeAbstain is a counterfactual: it lets the plan
+// use cells the model said not to trust.
+export function planPool(cells, { excludes = [], includeAbstain = false } = {}) {
+  const out = new Set(excludes);
+  return cells.filter(c => (includeAbstain ? c.count === 0 : isDiscoveryEligible(c)) && !out.has(cellId(c)));
+}
+
+// Locked cells go in first, the ranking fills the rest of the budget.
+export function planFor(cells, { budget = 12, locks = [], excludes = [], includeAbstain = false } = {}) {
+  const pool = planPool(cells, { excludes, includeAbstain });
+  const want = new Set(locks);
+  const locked = pool.filter(c => want.has(cellId(c))).sort((a, b) => score(b) - score(a));
+  const kept = locked.slice(0, budget);
+  const rest = rankBudget(pool.filter(c => !want.has(cellId(c))), budget - kept.length).top;
+  const stops = [...kept, ...rest].sort((a, b) => score(b) - score(a))
+    .map((c, i) => ({ ...c, rank: i + 1, locked: want.has(cellId(c)) }));
+  const total = pool.reduce((s, c) => s + c.p, 0);
+  return {
+    stops,
+    eligibleCount: pool.length,
+    expectedDetections: stops.reduce((s, c) => s + c.p, 0),
+    randomExpected: pool.length ? Math.min(budget, pool.length) * total / pool.length : 0,
+    locksLeftOut: locked.length - kept.length,
+  };
+}
+
+// Model-internal expectation for every budget from 0 to the whole pool.
+export function expectedCurve(cells, opts = {}) {
+  const size = planPool(cells, opts).length;
+  return Array.from({ length: size + 1 }, (_, n) => {
+    const r = planFor(cells, { ...opts, budget: n });
+    return { n, expected: r.expectedDetections, random: r.randomExpected };
+  });
+}
+
+// A short straight-line visiting order (nearest neighbour, then 2-opt), starting
+// at the stop nearest downtown. It is not a road route.
+export function routeOrder(stops) {
+  if (stops.length < 3) return [...stops];
+  const rest = [...stops];
+  const nearest = from => rest.reduce((best, c, i) => haversineKm(from, c) < haversineKm(from, rest[best]) ? i : best, 0);
+  const path = rest.splice(nearest(DOWNTOWN), 1);
+  while (rest.length) path.push(...rest.splice(nearest(path[path.length - 1]), 1));
+  for (let better = true; better;) {
+    better = false;
+    for (let i = 1; i < path.length - 1; i++) for (let j = i + 1; j < path.length; j++) {
+      const a = path[i - 1], b = path[i], c = path[j], d = path[j + 1];
+      const now = haversineKm(a, b) + (d ? haversineKm(c, d) : 0);
+      const then = haversineKm(a, c) + (d ? haversineKm(b, d) : 0);
+      if (then < now - 1e-9) { path.splice(i, j - i + 1, ...path.slice(i, j + 1).reverse()); better = true; }
+    }
+  }
+  return path;
+}
+export const routeKm = path => path.reduce((s, c, i) => i ? s + haversineKm(path[i - 1], c) : 0, 0);
+
+// Each feature group's push on the log-odds, from the fitted model's own weights.
+export const FEATURE_GROUPS = [
+  { name: 'Distance to the bayou proxy', features: ['distWaterKm', 'waterProximity'] },
+  { name: 'Distance from downtown (observer effort)', features: ['distDowntownKm', 'effortProximity'] },
+  { name: 'Position on the map', features: ['lat', 'lon'] },
+];
+export function contributions(model, cell) {
+  const x = cellFeatures(cell.lon, cell.lat);
+  const push = f => { const j = FEATURES.indexOf(f); return (x[f] - model.mean[j]) / model.sd[j] * model.w[j]; };
+  return { base: model.b, groups: FEATURE_GROUPS.map(g => ({ name: g.name, push: g.features.reduce((s, f) => s + push(f), 0) })) };
 }

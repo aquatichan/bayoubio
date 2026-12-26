@@ -1,8 +1,9 @@
+# raw scratch downloads are ignored; the slim snapshot and results are committed
+data/*.json
 !data/results.json
-*.key
-*.pem
+node_modules/
 .DS_Store
 .env*
+*.key
+*.pem
 __pycache__/
-data/*.json
-node_modules/

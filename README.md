@@ -1,94 +1,103 @@
-# BayouBio — BioDiscovery floor entry
+# BayouBio
 
-**Event:** BioDiscovery: Exploring the Science of Life (Global Innovation League, Devpost).
-**Deadline: Sat Dec 26, 2026, 2:00pm CT.** Prize reality: $0 cash, recognition only.
-**Status: floor build complete and tested; NOT submitted.** Submission needs Aaron's
-explicit yes (batched submit-yes per factory queue).
+BayouBio spends a 12-visit survey budget where Houston aquatic invasives are likeliest to be recorded — AUC 0.638 vs 0.579/0.563 baselines on 1,100 real GBIF records, spatial-block held out.
 
-> **⚠️ TEAM-REQUIRED vs SOLO — UNRESOLVED.** Solo registration succeeded Dec 21, 2026,
-> but "Team required" eligibility text was reported, while indexed rules text says
-> "Participants may compete individually or in teams of up to four members"
-> (https://biodiscovery.devpost.com/rules). This packet is ready solo OR with a named
-> team. Before freeze, live-check the Devpost header/team field; if team-required is
-> enforced, Aaron decides: add a teammate (real contribution + consent) or organizer
-> clarification (show-before-send). Nothing here resolves it by signup or message.
+Presence-only GBIF records — recorded-presence likelihood, not occupancy. Bayou lines are a hand-drawn proxy.
 
-## What it is
-Where should Houston survey first for aquatic invasive species, given a fixed budget
-of field visits? BayouBio pools real GBIF occurrence records for water hyacinth,
-giant salvinia, and apple snails over a Houston/Harris County grid (~5 km cells,
-216 cells), fits a presence/background logistic model, validates it with
-**spatial-block holdout** against two naive baselines, reports calibration and
-bootstrap uncertainty, abstains where it shouldn't be trusted, and ranks a
-12-visit survey plan with expected-coverage math.
+![Start page: the 12-visit plan on the map](screenshots/1-mission-1440.png)
 
-## Exact state (verified 2026-12-22)
-- **Real data, not synthetic.** GBIF occurrence search API, fetched
-  **2026-12-22T23:03Z**, no auth. Query per species:
-  `https://api.gbif.org/v1/occurrence/search?scientificName=<name>&decimalLatitude=29.5,30.1&decimalLongitude=-95.9,-95.0&hasCoordinate=true`
-  paginated `limit=300`. Raw responses in `data/*.json`; derived `data/results.json`.
-- Records (GBIF count → usable after dropping coordinate uncertainty >10 km):
-  water hyacinth *Pontederia/Eichhornia crassipes* 336 → 332; giant salvinia
-  *Salvinia × molesta* 41 → 41; island apple snail *Pomacea maculata* 701 → 690;
-  channeled apple snail *Pomacea canaliculata* 38 → 37; Chinese tallow
-  *Triadica sebifera* 2,951 → 2,873. (Querying *Eichhornia* and *Pontederia*
-  returns the same 336 records — synonym resolved by GBIF; counted once.
-  Genus-only *Pomacea* returned 0; species-level names required.)
-- Aquatic pool: 1,100 usable records, presence in 106/216 cells.
-- **Validation (spatial-block holdout, 3 folds): model AUC 0.669 / 0.617 / 0.629,
-  mean 0.638** (pooled out-of-fold 0.626) vs distance-to-water baseline mean 0.579
-  and historical-density baseline mean 0.563.
-- **Honest negative:** out-of-fold top-12 capture is model 7 vs 9 (water) vs 8
-  (density) known-presence cells. Model wins AUC, loses top-k capture — reported,
-  not hidden. The 12-visit plan is a *discovery* plan over the 81 unrecorded,
-  non-abstain cells only (9 of the old unrestricted top-12 already had records —
-  56 records among them — so it discovered nothing; fixed Dec 24 audit, along
-  with a fold-0-only density-baseline leakage that had inflated density capture
-  8 → 9). Expected detections: 7.66 vs 5.23 random eligible cells
-  (model-internal), 21.7% of the eligible pool's predicted presence mass.
-- Verdicts: survey-first 41 cells, monitor 115, lower-priority 12, **abstain 48**.
-- Chinese tallow negative control: recorded in 185/216 cells (saturated);
-  model mean AUC 0.571, density baseline 0.644 — priority modeling is pointless
-  where the invader is already everywhere. Included to show the method knows
-  when not to apply itself.
-- Features: distance to hand-digitized bayou proxy + proximity transform,
-  distance-to-downtown (observer-effort proxy) + transform, lat, lon.
-  **Bayou lines are an approximate proxy, not authoritative hydrography.**
-  No water-quality join is claimed (no verified downloadable source in hand).
-
-## Presence-only bias caveats (read before believing the map)
-GBIF occurrence data are **presence-only**: no trustworthy absences. A cell with
-no records may be unsurveyed, inaccessible, or genuinely clean — the model cannot
-tell. Most records are iNaturalist human observations (e.g. 2,849/2,873 tallow),
-so records track observer effort (parks, trails, population) as much as biology.
-Probabilities here are *recorded-presence* likelihood. AUC is presence-vs-background,
-not presence-vs-true-absence. Spatial-block holdout reduces proximity leakage but
-cannot remove effort bias. Records span 1903–2026 (hyacinth); old records may not
-reflect current distribution. Pooling four aquatic species assumes shared habitat
-signal — reasonable for "survey for aquatic invasives," wrong for species-specific
-management. Giant salvinia alone (41 records) is too sparse to model solo.
+![Planner: the model's picks and the near-water picks](screenshots/3-planner-1440.png)
 
 ## Run it
-Open `index.html` (static, no CDN, no build). Rebuild results:
-`node src/build.mjs`. Tests: `node --test` (11 tests: AUC, logistic, spatial
-blocks, calibration, abstention, ranking budget math, provenance/labeling).
+Open `index.html`. No server, install, network or API key.
+
+```
+node --test            # 39 tests: math, planning, data, wording
+node src/build.mjs     # rebuild every number from data/snapshot/
+node src/fetch.mjs     # refresh the snapshot from GBIF (changes the numbers)
+```
+
+## Pages
+| Link | Job |
+|---|---|
+| `#/mission` (Start) | The claim, the map and the current plan |
+| `#/map` | 216 cells, records by species, verdicts, why a cell scores as it does |
+| `#/plan` | Budget 4 to 24, lock and exclude, expected-visits curve |
+| `#/proof` | Held-out blocks, both scoreboards, calibration, tallow control |
+| `#/uncertainty` | 60 resamples, three cell states, observer effort, record age |
+| `#/method` | Provenance, model, limits, references, AI use |
+| `#/export` | Printable field plan, CSV, JSON |
+
+On screen the pages are named Start, Survey Map, Planner, Test results, How sure, Method and Field Plan, and cells are called squares. Keys 1 to 7 change page. Arrow keys move on the map, Enter locks a cell, Space plays resamples or steps folds. **2-minute tour** runs the two-minute demo.
+
+## Architecture
+```
+GBIF API --src/fetch.mjs--> data/snapshot/*.json
+                                   |
+                     src/build.mjs + src/lib.js
+                                   |
+          data.js    boot.js    lib.browser.js    data/results.json    SOURCES.md
+              \          |           /
+               src/components/  (model, map, dossier)
+                          |
+  src/store.js <--> src/pages/*.js <--> src/main.js (hash router) <-- src/tour.js
+ (shared state,        one module per page
+  localStorage)
+```
+Pages are classic scripts because browsers block ES modules on `file://`. `lib.browser.js` is generated from `src/lib.js`, so the app runs the same functions the tests check.
+
+## Results
+| | AUC, spatial-block holdout (3 folds) | Recorded cells in top 12 (out of fold) |
+|---|---|---|
+| Model | 0.638 (0.669 / 0.617 / 0.629, pooled 0.626) | 7 |
+| Distance to water | 0.579 | 9 |
+| Record density | 0.563 | 8 |
+
+- 12 visits over 81 unrecorded, non-abstain cells: 7.66 expected against 5.23 random. A model-internal expectation.
+- Verdicts over 216 cells: survey-first 41, monitor 115, lower-priority 12, abstain 48.
+- 29 block layouts: ahead of distance to water in 27, ahead of record density in 19.
+- Distance from downtown alone: 0.604. Model without it: 0.603.
+- Chinese tallow control: recorded in 185 of 216 cells; model 0.571, density 0.644.
+
+## Data
+1,100 aquatic records: water hyacinth 332, giant salvinia 41, island apple snail 690, channeled apple snail 37, pooled. Fetched 2026-12-22. The snapshot in `data/snapshot/` was fetched again on 2026-12-25 and gave the same count in every cell. Observer names are not stored. Records keep their publishers' licences; datasets are credited in `SOURCES.md`.
+
+## Limits
+- Presence-only: no record may mean unsurveyed, inaccessible or not there. The model cannot tell.
+- Most records are iNaturalist observations, so they follow where people go.
+- No species-specific model. Giant salvinia has 41 records, 37 of them in one cell.
+- Records span 1903 to 2026 for hyacinth; old ones may not describe today.
+- Bayous are ten straight segments drawn by eye. No water-quality data.
+- The grid is a rectangle. Cell centres were not checked for access.
+- The route is a straight-line visiting order, not a road route.
+- Abstain thresholds are hand-set, and the bootstrap spread is probably too narrow.
+
+## References
+Bibliographic details were checked against Crossref on 2026-12-25.
+
+1. Guillera-Arroita, G., Lahoz-Monfort, J. J., Elith, J., Gordon, A., Kujala, H., Lentini, P. E., McCarthy, M. A., Tingley, R., & Wintle, B. A. (2015). Is my species distribution model fit for purpose? Matching data and models to applications. Global Ecology and Biogeography, 24(3), 276–292. https://doi.org/10.1111/geb.12268
+   *Used for:* Presence/background data can rank places against each other. It cannot say how likely an invader is to be there. Hence recorded-presence likelihood, abstention and the unrecorded-cell pool.
+2. Yackulic, C. B., Chandler, R., Zipkin, E. F., Royle, J. A., Nichols, J. D., Campbell Grant, E. H., & Veran, S. (2013). Presence-only modelling using MAXENT: When can we trust the inferences?. Methods in Ecology and Evolution, 4(3), 236–243. https://doi.org/10.1111/2041-210x.12004
+   *Used for:* A warning, not our algorithm: presence-only output is easy to misread when sampling bias and detection are ignored. Hence the standing label and the effort feature.
+3. Phillips, S. J., Dudík, M., Elith, J., Graham, C. H., Lehmann, A., Leathwick, J., & Ferrier, S. (2009). Sample selection bias and presence-only distribution models: Implications for background and pseudo-absence data. Ecological Applications, 19(1), 181–197. https://doi.org/10.1890/07-2153.1
+   *Used for:* What counts as background is a modelling decision, so ours is stated above. Blocking cannot remove observer bias.
+4. Warton, D. I., & Shepherd, L. C. (2010). Poisson point process models solve the “pseudo-absence problem” for presence-only data in ecology. The Annals of Applied Statistics, 4(3), 1383–1402. https://doi.org/10.1214/10-AOAS331
+   *Used for:* An interpretive frame: presence-only data describe where records happen, and background cells are not surveyed-empty. We do not fit a point process.
+5. Elith, J., Phillips, S. J., Hastie, T., Dudík, M., Chee, Y. E., & Yates, C. J. (2011). A statistical explanation of MaxEnt for ecologists. Diversity and Distributions, 17(1), 43–57. https://doi.org/10.1111/j.1472-4642.2010.00725.x
+   *Used for:* Presence is contrasted with background, so the background extent is disclosed. We fit a logistic regression.
+6. Beck, J., Böller, M., Erhardt, A., & Schwanghart, W. (2014). Spatial bias in the GBIF database and its effect on modeling species’ geographic distributions. Ecological Informatics, 19, 10–15. https://doi.org/10.1016/j.ecoinf.2013.11.002
+   *Used for:* GBIF clusters where observers are. Hence the effort proxy and the observer-effort view.
+7. Roberts, D. R., Bahn, V., Ciuti, S., Boyce, M. S., Elith, J., Guillera-Arroita, G., Hauenstein, S., Lahoz-Monfort, J. J., Schröder, B., Thuiller, W., Warton, D. I., Wintle, B. A., Hartig, F., & Dormann, C. F. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. Ecography, 40(8), 913–929. https://doi.org/10.1111/ecog.02881
+   *Used for:* Block cross-validation when predicting to new places, with their warning that blocking can force extrapolation.
+8. Valavi, R., Elith, J., Lahoz-Monfort, J. J., & Guillera-Arroita, G. (2019). blockCV: An R package for generating spatially or environmentally separated folds for k-fold cross-validation of species distribution models. Methods in Ecology and Evolution, 10(2), 225–232. https://doi.org/10.1111/2041-210X.13107
+   *Used for:* Separated folds are standard practice. Our blocks are our own few lines of code, not this package.
+9. Ploton, P., Mortier, F., Réjou-Méchain, M., Barbier, N., Picard, N., Rossi, V., Dormann, C., Cornu, G., Viennois, G., Bayol, N., Lyapustin, A., Gourlet-Fleury, S., & Pélissier, R. (2020). Spatial validation reveals poor predictive performance of large-scale ecological mapping models. Nature Communications, 11, 4540. https://doi.org/10.1038/s41467-020-18321-y
+   *Used for:* Non-spatial validation can make a map look skilful when it is not. So no random-split score is reported.
+10. Lobo, J. M., Jiménez-Valverde, A., & Real, R. (2008). AUC: A misleading measure of the performance of predictive distribution models. Global Ecology and Biogeography, 17(2), 145–151. https://doi.org/10.1111/j.1466-8238.2007.00358.x
+   *Used for:* AUC hides where errors are and depends on the background. So it sits beside calibration, the top-12 result and the held-out disagreement map.
 
 ## AI disclosure
-AI tools were used and are disclosed per event rules ("AI tools are permitted but
-must be disclosed"): Muse (Anthropic) researched the evidence pack, wrote the code,
-fetched and analyzed the GBIF data, and drafted this README/writeup under Aaron
-Qin's direction. Dataset and literature sources are credited below. No Septris
-code was reused; civtech ranking-under-capacity lineage (TerraGauge/After Closure)
-is method inspiration only, no code or data cloned.
+AI tools did much of the work under Aaron Qin's direction. Muse (Meta) researched the brief and wrote the first analysis code and draft. A GPT mock-up suggested the map with route pins. Claude (Anthropic) audited the analysis, added the robustness checks and built the app.
 
-## Sources
-- GBIF occurrence API — https://api.gbif.org/ (query + fetch date above)
-- Event/rules — https://biodiscovery.devpost.com/ · https://biodiscovery.devpost.com/rules
-- Houston/Galveston invasive guide — https://gbep.texas.gov/invasive-species-guide/
-- TPWD aquatic invasives — https://tpwd.texas.gov/landwater/water/aquatic-invasives/aquatic_invasive_plants.phtml
-- Armand Bayou watershed summary (H-GAC) — hyacinth/tallow dominance, applesnails
-
-## NEEDS AARON
-1. Submit yes/no (and solo vs team resolution — see flag above) before Dec 26 ~1pm CT.
-2. Optional: 2–4 min demo video walking the grid → ranking → honesty ledger.
-3. Nothing else: no API keys, no spend, no signups pending.
+## Team
+The BioDiscovery Devpost rules allow entering alone or in teams of up to four.

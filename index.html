@@ -3,81 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BayouBio — where should Houston survey for aquatic invasives first?</title>
-<link rel="stylesheet" href="styles.css">
+<meta name="description" content="Helps choose where to look first for invasive water plants and snails in Houston, using public sighting records from GBIF.">
+<title>BayouBio — Start</title>
+<link rel="stylesheet" href="fonts/font.css">
+<link rel="stylesheet" href="src/styles/tokens.css">
+<link rel="stylesheet" href="src/styles/layout.css">
+<link rel="stylesheet" href="src/styles/pages.css">
+<link rel="stylesheet" href="src/styles/print.css" media="print">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='4' fill='%230c2421' stroke='%23f4efe0' stroke-width='2'/%3E%3Cpath d='M1 16C8 16 9 8 14 8s5 3 9 2' fill='none' stroke='%237cc8f2' stroke-width='2.6'/%3E%3Ccircle cx='14' cy='8' r='3.6' fill='%23ff5d8f'/%3E%3C/svg%3E">
 </head>
 <body>
-<header>
-  <h1>BayouBio</h1>
-  <p class="sub">Houston bayou aquatic-invasive survey priorities from real GBIF occurrence
-  records — with held-out validation, uncertainty, and an explicit “we don’t know” state.</p>
-  <p class="warn">Presence-only data: a cell with no records may be unsurveyed, not clean.
-  Probabilities are <em>recorded-presence</em> likelihood, not true occupancy.
-  Bayou lines are a hand-digitized proxy, not authoritative hydrography.</p>
+<a class="skip" href="#view">Skip to content</a>
+<header class="top">
+  <a class="mark" href="#/mission">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="21" height="21" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M1.5 16C8 16 9 8 14 8s5 3 8.500 2" fill="none" stroke="var(--water)" stroke-width="2.4"/>
+      <circle cx="14" cy="8" r="3.4" fill="var(--pink)"/>
+    </svg>
+    <span>BayouBio</span>
+  </a>
+  <nav aria-label="Pages">
+    <a href="#/mission">Start</a><a href="#/map">Survey Map</a><a href="#/plan">Planner</a><a href="#/proof">Test results</a><a href="#/uncertainty">How sure</a><a href="#/method">Method</a><a href="#/export">Field Plan</a>
+  </nav>
+  <div class="top-actions">
+    <button type="button" id="tour">2-minute tour</button>
+    <button type="button" id="reset" class="link">Reset</button>
+  </div>
 </header>
+<p class="honest">Sightings show only where people reported a species, so no area is confirmed clear, and bayou lines are hand-drawn.</p>
+<main id="view" tabindex="-1"></main>
+<noscript><p class="honest">BayouBio draws its map with JavaScript. Turn it on, or read the numbers in README.md.</p></noscript>
 
-
-<section>
-  <h2>Recorded-presence likelihood grid (aquatic invasives pooled)</h2>
-  <p>Water hyacinth + giant salvinia + apple snails, 1,100 usable GBIF records,
-  ~5&nbsp;km cells over Houston/Harris County. Dot = cell already has ≥1 record.
-  Hatched outline = <strong>abstain</strong> (model too uncertain — verify before trusting).</p>
-  <div class="gridwrap">
-    <div id="grid" aria-label="Grid map of predicted recorded-presence likelihood, north up"></div>
-    <svg id="bayou-overlay" viewBox="0 0 18 12" preserveAspectRatio="none" aria-hidden="true"></svg>
-  </div>
-  <p class="note">North up · cell ≈5 km · blue lines = hand-digitized bayou proxy
-  (not authoritative hydrography) · ring = downtown Houston (observer-effort anchor).</p>
-  <div class="legend">
-    <span><i class="sw lo"></i> lower</span><span><i class="sw mid"></i> monitor</span>
-    <span><i class="sw hi"></i> survey-first</span><span><i class="sw ab"></i> abstain</span>
-    <span>● already recorded</span><span><i class="sw bayou"></i> bayou proxy</span>
-  </div>
-  <p id="cellinfo" class="cellinfo">Hover/tap a cell for details.</p>
-</section>
-
-<section class="" aria-labelledby="ledger-h"><h2 id="ledger-h">Close the loop in 90 seconds</h2><table><caption>Claim, evidence, abstention, and falsifier — checkable on this page</caption><tbody><tr><th scope="row">Try this</th><td>Compare the 12-visit plan against the validation table below it. The model wins AUC and loses top-12 capture — both numbers stay on the page.</td></tr><tr><th scope="row">Evidence</th><td>Real GBIF records, spatial-block holdout: model mean AUC 0.638 vs 0.579 (distance-to-water) and 0.563 (density). Out-of-fold top-12: model 7 vs 9 (water) vs 8 (density) known-presence cells.</td></tr><tr><th scope="row">We abstain when</th><td>48 of 216 cells are hatched abstain: too uncertain to rank. A cell with no records may be unsurveyed, not clean — presence-only data cannot tell.</td></tr><tr><th scope="row">Falsifier</th><td>Run <code>node src/build.mjs</code> then <code>node --test</code>. If holdout AUC does not beat both baselines, the headline claim dies; the top-12 loss stands either way.</td></tr></tbody></table></section>
-
-<section>
-  <h2>Discovery plan under a fixed budget: 12 visits to unrecorded cells</h2>
-  <p id="budgetmath"></p>
-  <div class="table-scroll"><table id="ranking"><thead><tr><th>#</th><th>Cell centre</th><th>p (recorded presence)</th>
-  <th>Uncertainty ±</th><th>Verdict</th><th>Records already</th><th>Dist. to bayou proxy</th></tr></thead>
-  <tbody></tbody></table></div>
-</section>
-
-<section>
-  <h2>Validation — spatial-block holdout (no proximity leakage)</h2>
-  <p>Cells grouped into ~15&nbsp;km blocks; each fold’s blocks are fully held out.
-  AUC is presence-vs-background on held-out cells.</p>
-  <div id="aucchart"></div>
-  <div class="table-scroll"><table id="validation"><thead><tr><th>Model</th><th>Fold AUCs</th><th>Mean AUC</th>
-  <th>Top-12 capture (out-of-fold)</th></tr></thead><tbody></tbody></table></div>
-  <h3>Calibration (out-of-fold)</h3>
-  <div class="table-scroll"><table id="calibration"><thead><tr><th>Predicted bin</th><th>Cells</th>
-  <th>Mean predicted</th><th>Observed presence rate</th></tr></thead><tbody></tbody></table></div>
-  <p class="warn" id="honesty"></p>
-</section>
-
-<section>
-  <h2>Honesty ledger</h2>
-  <ul>
-    <li>Real GBIF data, fetched 2026-12-22; query in README. Mostly iNaturalist
-    human observations — observer effort (parks, trails, downtown) biases records.</li>
-    <li>Model beats both naive baselines on mean holdout AUC, but its out-of-fold
-    top-12 captures <em>fewer</em> known-presence cells than either baseline.
-    AUC ≠ top-k usefulness; we report both.</li>
-    <li>Chinese tallow is saturated (recorded in 185/216 cells) — a priority model
-    there is pointless; included as a negative control in the writeup.</li>
-    <li>Distance-to-downtown is an observer-effort proxy, not biology. Including it
-    improves prediction of <em>records</em>, which is exactly the bias to disclose.</li>
-    <li>No water-quality join: no verified downloadable source was in hand, so none is claimed.</li>
-  </ul>
-</section>
-
-<footer><p>BayouBio · BioDiscovery (Global Innovation League) · AI tools used and disclosed in README ·
-Data: GBIF occurrence search, fetched 2026-12-22.</p></footer>
 <script src="data.js"></script>
-<script src="app.js"></script>
+<script src="boot.js"></script>
+<script src="lib.browser.js"></script>
+<script src="src/store.js"></script>
+<script src="src/components/dom.js"></script>
+<script src="src/components/model.js"></script>
+<script src="src/components/map.js"></script>
+<script src="src/components/dossier.js"></script>
+<script src="src/pages/mission.js"></script>
+<script src="src/pages/map.js"></script>
+<script src="src/pages/plan.js"></script>
+<script src="src/pages/proof.js"></script>
+<script src="src/pages/uncertainty.js"></script>
+<script src="src/pages/method.js"></script>
+<script src="src/pages/export.js"></script>
+<script src="src/tour.js"></script>
+<script src="src/main.js"></script>
 </body>
 </html>

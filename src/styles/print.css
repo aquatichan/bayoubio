@@ -1,0 +1,19 @@
+/* Printing the Field Plan gives the sheet alone, on white. */
+@page{margin:12mm}
+body{background:#fff;color:#0a1b18}
+.top,.honest,.tour,.export .title,.skip{display:none!important}
+main{max-width:none;padding:0}
+.sheet{max-width:none;margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet .map{height:92mm;width:auto;max-width:100%;margin:6px auto 0}
+.sheet h2{font-size:20px}
+.sheet header p,.sheet .note{font-size:11px}
+.sheet th,.sheet td{padding:2px 10px 2px 0}
+.sheet .scroll{margin-top:8px}
+.sheet footer{margin-top:10px;padding-top:6px}
+/* Never catch a pin or route half way through its entrance. */
+.map *{animation:none!important;transition:none!important}
+.sheet .scroll{overflow:visible}
+.sheet table{font-size:11px}
+.sheet tr{break-inside:avoid}
+.sheet footer{break-inside:avoid;font-size:10.5px}
+.box{width:11px;height:11px}
